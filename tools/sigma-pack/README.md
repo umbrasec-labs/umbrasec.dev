@@ -51,6 +51,10 @@ sigma check tools/sigma-pack/rules/
 | [`ai-agent-config-changed-by-command.yml`](rules/cross-platform/ai-agent-config-changed-by-command.yml) | Sigma | [T1546](https://attack.mitre.org/techniques/T1546/) Event Triggered Execution; [T1698](https://attack.mitre.org/techniques/T1698/) Indirect Prompt Injection | Persistence / Execution | experimental |
 | [`ai-agent-config-new-file.yml`](rules/cross-platform/ai-agent-config-new-file.yml) | Sigma | [T1546](https://attack.mitre.org/techniques/T1546/) Event Triggered Execution; [T1195.002](https://attack.mitre.org/techniques/T1195/002/) Compromise Software Supply Chain | Persistence / Initial Access | experimental |
 | [`ai-agent-config-file-writes.kql`](queries/kql/ai-agent-config-file-writes.kql) | KQL | [T1546](https://attack.mitre.org/techniques/T1546/) Event Triggered Execution; [T1195.002](https://attack.mitre.org/techniques/T1195/002/) Compromise Software Supply Chain | Persistence / Initial Access | query |
+| [`nemesiis-path-confusion-request.yml`](rules/web/nemesiis-path-confusion-request.yml) | Sigma | [T1190](https://attack.mitre.org/techniques/T1190/) Exploit Public-Facing App | Initial Access | experimental |
+| [`iis-worker-spawns-shell-or-recon.yml`](rules/windows/iis-worker-spawns-shell-or-recon.yml) | Sigma | [T1190](https://attack.mitre.org/techniques/T1190/) Exploit Public-Facing App; [T1059](https://attack.mitre.org/techniques/T1059/) Command &amp; Scripting | Initial Access / Execution | experimental |
+| [`iis-worker-reads-winsxs-aspx.yml`](rules/windows/iis-worker-reads-winsxs-aspx.yml) | Sigma | [T1190](https://attack.mitre.org/techniques/T1190/) Exploit Public-Facing App | Initial Access | experimental |
+| [`iis-worker-vb-compile-first-seen.kql`](queries/kql/iis-worker-vb-compile-first-seen.kql) | KQL | [T1190](https://attack.mitre.org/techniques/T1190/) Exploit Public-Facing App | Initial Access | query |
 
 `experimental` is the [Sigma status](https://sigmahq.io/docs/basics/rules.html) the
 rules themselves declare - new rules, not yet battle-tested by many environments.
@@ -290,6 +294,24 @@ shell within the window pairs too, and so does a download piped into a parser su
 editor process name to `Editors` once you have checked what your sensor records, and
 add the file name to `RuntimeNames` if `chat.agentHost.copilot.runtimePath` renames
 the runtime.
+
+### NemesIIS - CVE-2026-142748 (MITRE ATT&CK T1190 / T1059) - Sigma, IIS logs and Windows; KQL, Microsoft Defender XDR
+
+Writeup: [NemesIIS (CVE-2026-142748): Detecting the One-Request IIS Takeover](https://umbrasec.dev/research/nemesiis-iis-aspnet-rce.html)
+
+| File | What it catches | Level |
+|---|---|---|
+| [`rules/web/nemesiis-path-confusion-request.yml`](rules/web/nemesiis-path-confusion-request.yml) | The exploit request in IIS logs: three-dot `/.../` segments climbing to WinSxS or `aspnet_webadmin`, or the injected VB.NET tokens (a curly or fullwidth quote before `,1)`, `Shared Sub New`) raw, percent-encoded or as IIS writes them. An attempt, not proof of success | medium |
+| [`rules/windows/iis-worker-spawns-shell-or-recon.yml`](rules/windows/iis-worker-spawns-shell-or-recon.yml) | `w3wp.exe` starting cmd, PowerShell, discovery tools (whoami, hostname, systeminfo, ipconfig, tasklist, netstat, net, route) or download tools (certutil, curl, bitsadmin). Also the classic web shell signal | high |
+| [`rules/windows/iis-worker-reads-winsxs-aspx.yml`](rules/windows/iis-worker-reads-winsxs-aspx.yml) | Security event 4663: `w3wp.exe` reading an `.aspx` file under `C:\Windows\WinSxS`, which the public chain needs whatever its payload | high |
+| [`queries/kql/iis-worker-vb-compile-first-seen.kql`](queries/kql/iis-worker-vb-compile-first-seen.kql) | Defender hunt: `w3wp.exe` starting `vbc.exe` on a server where it had not in the last month, with the worker's shells beside it. Sees payloads that start no process | query |
+
+Prerequisite: IIS W3C logs with `cs-uri-stem` for the request rule; process
+creation with parent image (Sysmon 1, 4688 or EDR) for the process rule; for the
+audit rule, the File System audit subcategory and a ReadData audit entry on the
+`.aspx` files under WinSxS (the writeup has the script), or it never fires;
+Microsoft Defender for Endpoint for the hunt. Patching and a restart are the real
+control.
 
 ## How to use these
 

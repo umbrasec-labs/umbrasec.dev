@@ -137,7 +137,7 @@
 
                     <div class="flex flex-col sm:flex-row flex-wrap gap-3 mt-10">
                         <!-- AUTO:hero START -->
-                        <a href="research/binance-hot-wallet-theft-2026"
+                        <a href="research/nemesiis-iis-aspnet-rce"
                            class="btn-primary w-full sm:w-auto sm:whitespace-nowrap inline-flex items-center justify-center px-8 py-3.5 rounded-2xl bg-[#f25623] text-[#171717] font-semibold hover:bg-[#f56e0f] transition-all">
                             Read the latest research <span class="arrow ml-1.5">→</span>
                         </a>
@@ -194,7 +194,7 @@
                     <button type="button" class="tr-step" data-tr-step="-1" aria-label="Previous example">
                         <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.6 2.4 4 6l3.6 3.6"/></svg>
                     </button>
-                    <div class="tr-now font-mono"><!-- AUTO:reelhead START --><span class="tr-now-id" data-tr-now>T1558.003</span><span class="tr-count"> · <span data-tr-i>01</span> / 29</span><!-- AUTO:reelhead END --><span class="tr-prog" aria-hidden="true"></span></div>
+                    <div class="tr-now font-mono"><!-- AUTO:reelhead START --><span class="tr-now-id" data-tr-now>T1558.003</span><span class="tr-count"> · <span data-tr-i>01</span> / 33</span><!-- AUTO:reelhead END --><span class="tr-prog" aria-hidden="true"></span></div>
                     <button type="button" class="tr-step" data-tr-step="1" aria-label="Next example">
                         <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.4 2.4 8 6 4.4 9.6"/></svg>
                     </button>
@@ -213,7 +213,7 @@
                     <path class="tr-wire-draw" d="M1 0V100" pathLength="1"/>
                 </svg>
                 <!-- AUTO:reel START -->
-                <!-- reel source: 2ac8609685011959 -->
+                <!-- reel source: 455f0ce29455c4b5 -->
                 <!-- rules/windows/kerberoasting-rc4-service-ticket.yml -->
                 <div class="tr-ex is-active" data-tr-ex data-tr-id="T1558.003">
                     <div class="tr-panel tr-tech">
@@ -1221,6 +1221,148 @@
                         <div class="tr-foot font-mono"><span class="tr-path">queries/kql/</span>ai-agent-config-file-writes.kql</div>
                     </div>
                 </div>
+
+                <!-- rules/web/nemesiis-path-confusion-request.yml -->
+                <div class="tr-ex" data-tr-ex data-tr-id="T1190">
+                    <div class="tr-panel tr-tech">
+                        <div class="tr-label"><span>Technique</span><span class="tr-meta">MITRE ATT&amp;CK</span></div>
+                        <div class="tr-id font-mono">T1190</div>
+                        <div class="tr-name">Exploit Public-Facing App</div>
+                        <div class="tr-tactic"><span class="tr-pill font-mono">Initial Access</span></div>
+                        <div class="tr-tag font-mono">tag: attack.t1190</div>
+                    </div>
+                    <div class="tr-panel tr-trace">
+                        <div class="tr-label"><span>Trace</span><span class="tr-meta">synthetic event · Claims Ledger</span></div>
+                        <div class="tr-code font-mono">
+                            <div class="ln c-dim"><span class="k">_synthetic</span>: true</div>
+                            <div class="ln"><span class="k">cs-uri-stem</span>: <span class="hl"><span class="s">/.../</span></span><span class="s">.../Windows</span><span class="hl"><span class="s">/WinSxS/</span></span><span class="s">example_component/default.aspx/</span></div>
+                            <div class="ln c-dim">... +1 more event, each caught alone</div>
+                        </div>
+                        <div class="tr-foot font-mono"><span class="tr-ok"></span><span class="tr-expect">expect: match</span><span class="tr-sep"> · </span><span class="tr-claim">catches/dots-climb-to-winsxs</span></div>
+                    </div>
+                    <div class="tr-panel tr-rule">
+                        <div class="tr-label"><span>Rule</span><span class="tr-lvl tr-lvl-medium font-mono">level: medium</span></div>
+                        <div class="tr-code font-mono">
+                            <div class="ln"><span class="k">selection_dots</span>:</div>
+                            <div class="ln">    <span class="k">cs-uri-stem|contains</span>: <span class="hl"><span class="s">'/.../'</span></span></div>
+                            <div class="ln"><span class="k">selection_target</span>:</div>
+                            <div class="ln">    <span class="k">cs-uri-stem|contains</span>:</div>
+                            <div class="ln">        <span class="d">-</span> <span class="hl"><span class="s">'/WinSxS/'</span></span></div>
+                            <div class="ln c-dim">        ...</div>
+                            <div class="ln"><span class="k">condition</span>: (selection_dots and selection_target) or 1 of selection_vb_*</div>
+                        </div>
+                        <div class="tr-foot font-mono"><span class="tr-path">rules/web/</span>nemesiis-path-confusion-request.yml</div>
+                    </div>
+                </div>
+
+                <!-- rules/windows/iis-worker-spawns-shell-or-recon.yml -->
+                <div class="tr-ex" data-tr-ex data-tr-id="T1059">
+                    <div class="tr-panel tr-tech">
+                        <div class="tr-label"><span>Technique</span><span class="tr-meta">MITRE ATT&amp;CK</span></div>
+                        <div class="tr-id font-mono">T1059</div>
+                        <div class="tr-name">Command &amp; Scripting</div>
+                        <div class="tr-tactic"><span class="tr-pill font-mono">Execution</span></div>
+                        <div class="tr-tag font-mono">tag: attack.t1059</div>
+                    </div>
+                    <div class="tr-panel tr-trace">
+                        <div class="tr-label"><span>Trace</span><span class="tr-meta">synthetic event · Claims Ledger</span></div>
+                        <div class="tr-code font-mono">
+                            <div class="ln c-dim"><span class="k">_synthetic</span>: true</div>
+                            <div class="ln"><span class="k">ParentImage</span>: <span class="s">C:\Windows\System32\inetsrv</span><span class="hl"><span class="s">\w3wp.exe</span></span></div>
+                            <div class="ln"><span class="k">Image</span>: <span class="s">C:\Windows\System32</span><span class="hl"><span class="s">\whoami.exe</span></span></div>
+                            <div class="ln c-dim">... +8 more events, each caught alone</div>
+                        </div>
+                        <div class="tr-foot font-mono"><span class="tr-ok"></span><span class="tr-expect">expect: match</span><span class="tr-sep"> · </span><span class="tr-claim">catches/discovery-tools</span></div>
+                    </div>
+                    <div class="tr-panel tr-rule">
+                        <div class="tr-label"><span>Rule</span><span class="tr-lvl tr-lvl-high font-mono">level: high</span></div>
+                        <div class="tr-code font-mono">
+                            <div class="ln"><span class="k">selection_parent</span>:</div>
+                            <div class="ln">    <span class="k">ParentImage|endswith</span>: <span class="hl"><span class="s">'\w3wp.exe'</span></span></div>
+                            <div class="ln"><span class="k">selection_child</span>:</div>
+                            <div class="ln">    <span class="k">Image|endswith</span>:</div>
+                            <div class="ln c-dim">        ...</div>
+                            <div class="ln">        <span class="d">-</span> <span class="hl"><span class="s">'\whoami.exe'</span></span></div>
+                            <div class="ln c-dim">        ...</div>
+                            <div class="ln"><span class="k">condition</span>: selection_parent and selection_child</div>
+                        </div>
+                        <div class="tr-foot font-mono"><span class="tr-path">rules/windows/</span>iis-worker-spawns-shell-or-recon.yml</div>
+                    </div>
+                </div>
+
+                <!-- rules/windows/iis-worker-reads-winsxs-aspx.yml -->
+                <div class="tr-ex" data-tr-ex data-tr-id="T1190">
+                    <div class="tr-panel tr-tech">
+                        <div class="tr-label"><span>Technique</span><span class="tr-meta">MITRE ATT&amp;CK</span></div>
+                        <div class="tr-id font-mono">T1190</div>
+                        <div class="tr-name">Exploit Public-Facing App</div>
+                        <div class="tr-tactic"><span class="tr-pill font-mono">Initial Access</span></div>
+                        <div class="tr-tag font-mono">tag: attack.t1190</div>
+                    </div>
+                    <div class="tr-panel tr-trace">
+                        <div class="tr-label"><span>Trace</span><span class="tr-meta">synthetic event · Claims Ledger</span></div>
+                        <div class="tr-code font-mono">
+                            <div class="ln c-dim"><span class="k">_synthetic</span>: true</div>
+                            <div class="ln"><span class="k">EventID</span>: <span class="n">4663</span></div>
+                            <div class="ln"><span class="k">ProcessName</span>: <span class="s">C:\Windows\System32\inetsrv</span><span class="hl"><span class="s">\w3wp.exe</span></span></div>
+                            <div class="ln"><span class="k">ObjectName</span>: <span class="s">C:\Windows</span><span class="hl"><span class="s">\WinSxS\</span></span><span class="s">example_component\default</span><span class="hl"><span class="s">.aspx</span></span></div>
+                            <div class="ln c-dim">... +1 more event, each caught alone</div>
+                        </div>
+                        <div class="tr-foot font-mono"><span class="tr-ok"></span><span class="tr-expect">expect: match</span><span class="tr-sep"> · </span><span class="tr-claim">catches/w3wp-opens-winsxs-aspx</span></div>
+                    </div>
+                    <div class="tr-panel tr-rule">
+                        <div class="tr-label"><span>Rule</span><span class="tr-lvl tr-lvl-high font-mono">level: high</span></div>
+                        <div class="tr-code font-mono">
+                            <div class="ln"><span class="k">selection</span>:</div>
+                            <div class="ln">    <span class="k">EventID</span>: <span class="n">4663</span></div>
+                            <div class="ln">    <span class="k">ProcessName|endswith</span>: <span class="hl"><span class="s">'\w3wp.exe'</span></span></div>
+                            <div class="ln">    <span class="k">ObjectName|contains</span>: <span class="hl"><span class="s">'\WinSxS\'</span></span></div>
+                            <div class="ln"><span class="k">selection_ext</span>:</div>
+                            <div class="ln">    <span class="k">ObjectName|endswith</span>: <span class="hl"><span class="s">'.aspx'</span></span></div>
+                            <div class="ln"><span class="k">condition</span>: selection and selection_ext</div>
+                        </div>
+                        <div class="tr-foot font-mono"><span class="tr-path">rules/windows/</span>iis-worker-reads-winsxs-aspx.yml</div>
+                    </div>
+                </div>
+
+                <!-- queries/kql/iis-worker-vb-compile-first-seen.kql -->
+                <div class="tr-ex" data-tr-ex data-tr-id="T1190">
+                    <div class="tr-panel tr-tech">
+                        <div class="tr-label"><span>Technique</span><span class="tr-meta">MITRE ATT&amp;CK</span></div>
+                        <div class="tr-id font-mono">T1190</div>
+                        <div class="tr-name">Exploit Public-Facing App</div>
+                        <div class="tr-tactic"><span class="tr-pill font-mono">Initial Access</span></div>
+                        <div class="tr-tag font-mono">hunting query</div>
+                    </div>
+                    <div class="tr-panel tr-trace">
+                        <div class="tr-label"><span>Trace</span><span class="tr-meta">synthetic row · not executed</span></div>
+                        <div class="tr-code font-mono">
+                            <div class="ln c-dim"><span class="k">_synthetic</span>: true</div>
+                            <div class="ln"><span class="k">Timestamp</span>: <span class="s">"2026-12-09T07:20:00Z"</span></div>
+                            <div class="ln"><span class="k">DeviceName</span>: <span class="s">web01</span></div>
+                            <div class="ln"><span class="k">InitiatingProcessFileName</span>: <span class="hl"><span class="s">w3wp.exe</span></span></div>
+                            <div class="ln"><span class="k">FileName</span>: <span class="hl"><span class="s">vbc.exe</span></span></div>
+                            <div class="ln c-dim">... +1 more row in the table</div>
+                        </div>
+                        <div class="tr-foot font-mono"><span class="tr-ok tr-ok-pending"></span><span class="tr-expect">expect: match</span><span class="tr-sep"> · </span><span class="tr-claim">catches/first-vb-compile</span></div>
+                    </div>
+                    <div class="tr-panel tr-rule">
+                        <div class="tr-label"><span>Query</span><span class="tr-lvl tr-lvl-kql font-mono">KQL</span></div>
+                        <div class="tr-code font-mono">
+                            <div class="ln c-dim">...</div>
+                            <div class="ln">let Compiles = DeviceProcessEvents</div>
+                            <div class="ln c-dim">    ...</div>
+                            <div class="ln">    <span class="d">|</span> <span class="k">where</span> InitiatingProcessFileName =~ <span class="hl"><span class="s">"w3wp.exe"</span></span> and FileName =~ <span class="hl"><span class="s">"vbc.exe"</span></span>;</div>
+                            <div class="ln">let SeenBefore = Compiles</div>
+                            <div class="ln c-dim">    ...</div>
+                            <div class="ln">Compiles</div>
+                            <div class="ln"><span class="d">|</span> <span class="k">where</span> Timestamp &gt; ago(HuntWindow)</div>
+                            <div class="ln"><span class="d">|</span> <span class="k">where</span> DeviceId !in (SeenBefore)</div>
+                            <div class="ln c-dim">...</div>
+                        </div>
+                        <div class="tr-foot font-mono"><span class="tr-path">queries/kql/</span>iis-worker-vb-compile-first-seen.kql</div>
+                    </div>
+                </div>
                 <!-- AUTO:reel END -->
             </div>
 
@@ -1255,6 +1397,26 @@
                 </p>
 
                 <!-- AUTO:featured START -->
+                <a href="research/nemesiis-iis-aspnet-rce" class="block">
+                    <div class="research-row grid grid-cols-1 md:grid-cols-12 gap-x-8 py-8 group">
+                        <div class="md:col-span-5">
+                            <div class="font-mono text-xs text-[#88a57d] mb-2">DETECTION ENGINEERING</div>
+                            <div class="font-semibold text-xl group-hover:text-[#f25623] transition-colors">
+                                NemesIIS (CVE-2026-142748): Detecting the One-Request IIS Takeover
+                            </div>
+                        </div>
+                        <div class="md:col-span-7 text-[#959c95] mt-2 md:mt-0">
+                            One GET request gives code execution on a Windows server running classic ASP.NET on IIS. Microsoft fixed it on 8 December, attacks started the next day, and CISA added it to KEV. How the chain works, who is exposed, and four detections: the request in IIS logs, the IIS worker starting shells, a WinSxS audit rule and a Defender compile hunt.
+                            <div class="mt-3 flex items-center gap-x-3 text-xs font-mono">
+                                <span class="text-[#f25623]">Dec 2026</span>
+                                <span class="text-[#7d837d]">·</span>
+                                <span class="text-[#7d837d]">~14 min read</span>
+                                <span class="row-chev ml-auto">Read →</span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+
                 <a href="research/binance-hot-wallet-theft-2026" class="block">
                     <div class="research-row grid grid-cols-1 md:grid-cols-12 gap-x-8 py-8 group">
                         <div class="md:col-span-5">
@@ -1289,26 +1451,6 @@
                                 <span class="text-[#f25623]">Oct 2026</span>
                                 <span class="text-[#7d837d]">·</span>
                                 <span class="text-[#7d837d]">~25 min read</span>
-                                <span class="row-chev ml-auto">Read →</span>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-
-                <a href="research/beyondtrust-remote-support-armory-castle" class="block">
-                    <div class="research-row grid grid-cols-1 md:grid-cols-12 gap-x-8 py-8 group">
-                        <div class="md:col-span-5">
-                            <div class="font-mono text-xs text-[#88a57d] mb-2">THREAT ANALYSIS</div>
-                            <div class="font-semibold text-xl group-hover:text-[#f25623] transition-colors">
-                                The Remote Support Appliance Was Open for Seven Weeks - CVE-2026-102764 and What ARMORY CASTLE Left Behind
-                            </div>
-                        </div>
-                        <div class="md:col-span-7 text-[#959c95] mt-2 md:mt-0">
-                            A remote support appliance reaches every machine you support, with the credentials to do it. CVE-2026-102764, a critical BeyondTrust auth bypass, let the suspected China-nexus group ARMORY CASTLE onto it as a zero-day from late August 2026. The vulnerability is one sentence; what they built on the box - a 404-answering web shell, a tunnel hidden behind the appliance's own proxy, root persistence that survives a config reset - is the part to read.
-                            <div class="mt-3 flex items-center gap-x-3 text-xs font-mono">
-                                <span class="text-[#f25623]">Oct 2026</span>
-                                <span class="text-[#7d837d]">·</span>
-                                <span class="text-[#7d837d]">~13 min read</span>
                                 <span class="row-chev ml-auto">Read →</span>
                             </div>
                         </div>

@@ -1,0 +1,65 @@
+title: IIS Worker Process Starts a Shell or Recon Tool
+id: 7175fc91-15b8-49df-9910-04888af1f9ad
+status: experimental
+description: >
+    The IIS worker process (w3wp.exe) started a command shell, PowerShell or
+    a discovery or download utility. An ASP.NET application rarely does this
+    while serving requests. In the NemesIIS (CVE-2026-142748) exploitation
+    that began on 9 December 2026, every command that Field Effect detected
+    came from w3wp.exe starting a command interpreter, and Huntress and Field
+    Effect list whoami, hostname, systeminfo, ipconfig, tasklist, netstat,
+    net and route for discovery and certutil and curl for downloads, with
+    BITS as a fallback in Arctic Wolf's cases. The same parent and child
+    also mark any other web shell or IIS exploit, so a match does not name
+    the CVE. The compiler that ASP.NET starts for every new page (vbc.exe,
+    csc.exe, cvtres.exe) is not listed, because w3wp.exe starts it in normal
+    use.
+    Blind spots: payloads that run inside w3wp.exe and start no process
+    (reading machine keys, setting headers, loading an assembly) are not
+    seen. The child is matched on its image name, so a renamed copy of a
+    listed tool is missed, and so is a tool that is not listed. Commands
+    started by a child of the shell (findstr under cmd.exe) match through
+    their parent shell only.
+references:
+    - https://attack.mitre.org/techniques/T1190/
+    - https://attack.mitre.org/techniques/T1059/
+    - https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748
+    - https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet
+    - https://arcticwolf.com/resources/blog/nemesiis-cve-2026-142748-unauthenticated-remote-code-execution-in-asp-net-on-net-framework-exploited/
+    - https://umbrasec.dev/research/nemesiis-iis-aspnet-rce.html
+author: UMBRASEC
+date: 2026-12-10
+tags:
+    - attack.initial-access
+    - attack.t1190
+    - attack.execution
+    - attack.t1059
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_parent:
+        ParentImage|endswith: '\w3wp.exe'
+    selection_child:
+        Image|endswith:
+            - '\cmd.exe'
+            - '\powershell.exe'
+            - '\pwsh.exe'
+            - '\whoami.exe'
+            - '\hostname.exe'
+            - '\systeminfo.exe'
+            - '\ipconfig.exe'
+            - '\tasklist.exe'
+            - '\netstat.exe'
+            - '\net.exe'
+            - '\net1.exe'
+            - '\route.exe'
+            - '\certutil.exe'
+            - '\curl.exe'
+            - '\bitsadmin.exe'
+    condition: selection_parent and selection_child
+falsepositives:
+    - Web applications that shell out by design, such as a report or PDF generator that runs a command line tool
+    - An IIS-hosted admin page that runs scripts for operators
+    - Your own test of a public proof of concept against a lab server
+level: high

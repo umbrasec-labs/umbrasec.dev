@@ -6,8 +6,16 @@
     <atom:link href="https://umbrasec.dev/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Independent defensive security research - detection engineering, threat analysis, and open-source tooling.</description>
     <language>en</language>
-    <!-- AUTO:builddate START --><lastBuildDate>Sun, 01 Nov 2026 12:00:00 +0000</lastBuildDate><!-- AUTO:builddate END -->
+    <!-- AUTO:builddate START --><lastBuildDate>Thu, 10 Dec 2026 12:00:00 +0000</lastBuildDate><!-- AUTO:builddate END -->
     <!-- AUTO:items START -->
+    <item>
+      <title>NemesIIS (CVE-2026-142748): Detecting the One-Request IIS Takeover</title>
+      <link>https://umbrasec.dev/research/nemesiis-iis-aspnet-rce</link>
+      <guid isPermaLink="false">https://umbrasec.dev/research/nemesiis-iis-aspnet-rce.html</guid>
+      <pubDate>Thu, 10 Dec 2026 12:00:00 +0000</pubDate>
+      <category>Detection Engineering</category>
+      <description>NemesIIS (CVE-2026-142748) lets an unauthenticated attacker run code on Windows servers that host classic ASP.NET on .NET Framework 3.5 or 4.6.2 to 4.8.1 under IIS, with one GET request. Microsoft fixed it on 8 December 2026; exploitation began the next day and CISA added it to KEV on 9 December. The chain (legacy path handling, cookieless session handling, VB.NET compiler directive injection) at a defender's depth, fixed builds and the restart, what to log, a Sigma rule for the request in IIS logs, a rule for w3wp.exe starting shells and recon tools, an audit rule for w3wp.exe reading pages in WinSxS, a Defender hunt for first-seen VB.NET compiles, and containment including machine key rotation.</description>
+    </item>
     <item>
       <title>Binance's $6.3B Theft: Nobody Stole a Key</title>
       <link>https://umbrasec.dev/research/binance-hot-wallet-theft-2026</link>

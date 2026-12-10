@@ -311,6 +311,39 @@
         "InitiatingProcessFileName in~ (RuntimeNames), \"runtime\",",
         "..."
       ]
+    },
+    {
+      "file": "rules/web/nemesiis-path-confusion-request.yml"
+    },
+    {
+      "file": "rules/windows/iis-worker-spawns-shell-or-recon.yml",
+      "technique": "T1059",
+      "claim": "catches/discovery-tools"
+    },
+    {
+      "file": "rules/windows/iis-worker-reads-winsxs-aspx.yml"
+    },
+    {
+      "file": "queries/kql/iis-worker-vb-compile-first-seen.kql",
+      "event_keys": [
+        "_synthetic",
+        "Timestamp",
+        "DeviceName",
+        "InitiatingProcessFileName",
+        "FileName"
+      ],
+      "rule_lines": [
+        "...",
+        "let Compiles = DeviceProcessEvents",
+        "...",
+        "| where InitiatingProcessFileName =~ \"w3wp.exe\" and FileName =~ \"vbc.exe\";",
+        "let SeenBefore = Compiles",
+        "...",
+        "Compiles",
+        "| where Timestamp > ago(HuntWindow)",
+        "| where DeviceId !in (SeenBefore)",
+        "..."
+      ]
     }
   ]
 }

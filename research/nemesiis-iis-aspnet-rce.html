@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NemesIIS CVE-2026-142748: Detect the One-Request IIS Takeover - UMBRASEC</title>
+    <meta name="description" content="NemesIIS (CVE-2026-142748) is one-request RCE in ASP.NET on IIS, in CISA KEV. How it works, who is exposed, three Sigma rules and a Defender hunt.">
+    <link rel="canonical" href="https://umbrasec.dev/research/nemesiis-iis-aspnet-rce">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="UMBRASEC">
+    <meta property="og:url" content="https://umbrasec.dev/research/nemesiis-iis-aspnet-rce">
+    <meta property="og:title" content="NemesIIS (CVE-2026-142748): Detecting the One-Request IIS Takeover">
+    <meta property="og:description" content="Unauthenticated code execution in classic ASP.NET on IIS with one GET request, exploited within a day and in CISA KEV. The mechanism at a defender's depth, what to log, three Sigma rules and a Defender hunt.">
+    <meta property="og:image" content="https://umbrasec.dev/assets/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="UMBRASEC - Trace the technique. Forge the rule.">
+    <meta property="article:published_time" content="2026-12-10">
+    <meta property="article:author" content="UMBRASEC">
+    <meta property="article:section" content="Detection Engineering">
+    <meta property="article:tag" content="CVE-2026-142748">
+    <meta property="article:tag" content="NemesIIS">
+    <meta property="article:tag" content="IIS">
+    <meta property="article:tag" content="MITRE ATT&amp;CK T1190">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="NemesIIS (CVE-2026-142748): Detecting the One-Request IIS Takeover">
+    <meta name="twitter:description" content="One GET request to code execution in ASP.NET on IIS, exploited within a day and in CISA KEV. What to log, three Sigma rules and a Defender hunt.">
+    <meta name="twitter:image" content="https://umbrasec.dev/assets/og.png">
+    <link rel="alternate" type="application/rss+xml" title="UMBRASEC Research" href="https://umbrasec.dev/feed.xml">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "NemesIIS (CVE-2026-142748): Detecting the One-Request IIS Takeover",
+      "description": "A defender-focused walkthrough of NemesIIS (CVE-2026-142748), unauthenticated code execution in classic ASP.NET on .NET Framework under IIS: how the chain works, who is exposed, what to log, three Sigma rules, a Microsoft Defender hunt and response steps.",
+      "datePublished": "2026-12-10",
+      "author": { "@type": "Organization", "name": "UMBRASEC", "url": "https://umbrasec.dev/" },
+      "publisher": { "@type": "Organization", "name": "UMBRASEC", "logo": { "@type": "ImageObject", "url": "https://umbrasec.dev/assets/umbra-icon-v2.png" } },
+      "image": "https://umbrasec.dev/assets/og.png",
+      "mainEntityOfPage": "https://umbrasec.dev/research/nemesiis-iis-aspnet-rce",
+      "about": "CVE-2026-142748 NemesIIS ASP.NET IIS remote code execution detection",
+      "keywords": "CVE-2026-142748, NemesIIS, IIS, ASP.NET, .NET Framework, w3wp.exe, remote code execution, CISA KEV, Sigma, KQL, Microsoft Defender, detection engineering, MITRE ATT&CK T1190"
+    }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous">
+    <style>@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');</style>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon-v2.svg">
+    <link rel="icon" type="image/png" sizes="512x512" href="../assets/umbra-icon-v2.png">
+    <link rel="apple-touch-icon" href="../assets/umbra-icon-v2.png">
+    <meta name="theme-color" content="#171717">
+    <link rel="stylesheet" href="../assets/umbra.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="bg-[#171717] text-[#ccd0cf]" data-base="../" data-reading>
+    <a href="#main" class="skip-link">Skip to content</a>
+
+    <!-- Navbar -->
+    <nav aria-label="Site" class="sticky top-0 z-50 border-b border-[#525252] bg-[#171717]/95 backdrop-blur-lg">
+        <div class="max-w-[1280px] mx-auto px-8">
+            <div class="flex items-center justify-between h-16">
+                <a href="../" class="brand flex items-center gap-x-2.5">
+                    <div class="logo-badge w-7 h-7 rounded bg-gradient-to-br from-[#f25623] to-[#f56e0f] flex items-center justify-center">
+                        <span class="font-bold text-[#171717] text-lg leading-none mt-px">U</span>
+                    </div>
+                    <div>
+                        <span class="glitch font-semibold text-2xl tracking-[-0.03em]" data-text="UMBRASEC">UMBRASEC</span>
+                        <span class="font-mono text-xs text-[#959c95] ml-1.5">2026</span>
+                    </div>
+                </a>
+                <div class="hidden md:flex items-center gap-x-8 text-sm font-medium">
+                    <a href="../guide/" class="nav-link">Guide</a>
+                    <a href="./" class="nav-link">Research</a>
+                    <a href="../tools/" class="nav-link">Open Source</a>
+                    <a href="../exploited" class="nav-link">Exploited now</a>
+                    <a href="../about" class="nav-link">About</a>
+                    <a href="../#contact" class="nav-link">Contact</a>
+                </div>
+                <div class="flex items-center gap-x-3">
+                    <button data-cmdk type="button"
+                            class="hidden md:flex items-center gap-x-1.5 px-3 py-1.5 text-xs font-mono rounded-lg border border-[#525252] hover:bg-[#222222] transition-colors"
+                            title="Open command palette">
+                        <span data-kbd>Ctrl K</span>
+                        <span class="text-[#959c95]">Search</span>
+                    </button>
+                    <a href="https://github.com/umbrasec-labs/umbrasec.dev" target="_blank" rel="noopener"
+                       class="nav-icon w-9 h-9 flex items-center justify-center rounded-lg hover:bg-[#222222]" title="GitHub">
+                        <i class="fa-brands fa-github text-xl"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main id="main">
+
+    <!-- Article -->
+    <article class="max-w-[1280px] mx-auto px-8 py-16">
+        <!-- breadcrumb -->
+        <div class="font-mono text-xs text-[#7d837d] mb-8">
+            <a href="../" class="hover:text-[#f25623]">home</a> /
+            <a href="./" class="hover:text-[#f25623]">research</a> /
+            <span class="text-[#959c95]">nemesiis-iis-aspnet-rce</span>
+        </div>
+
+        <header class="prose mx-auto">
+            <div class="flex items-center gap-x-3 mb-6 text-xs font-mono">
+                <span class="text-[#88a57d]">DETECTION ENGINEERING</span>
+                <span class="text-[#7d837d]">·</span>
+                <span class="text-[#959c95]">Dec 10, 2026</span>
+                <span class="text-[#7d837d]">·</span>
+                <span class="text-[#959c95]">~14 min</span>
+            </div>
+            <h1 class="text-5xl font-semibold tracking-[-0.04em] leading-[1.05] mb-6 text-[#ccd0cf]">
+                NemesIIS (CVE-2026-142748): Detecting the One-Request IIS Takeover
+            </h1>
+            <p class="text-xl text-[#959c95] leading-snug">
+                On 8 December 2026 Microsoft fixed a bug that lets anyone run code on a Windows web server with a
+                single GET request, as long as the server runs classic ASP.NET on IIS. The full write-up came out
+                the next day, and attacks started within hours. By that evening Huntress counted more than 1,579
+                affected servers. CISA added <strong>CVE-2026-142748</strong> to the Known Exploited Vulnerabilities
+                catalog on 9 December. This article covers how the chain works, who is exposed, what it leaves in
+                your logs, and four detections you can run today.
+            </p>
+
+            <div class="flex flex-wrap gap-2 mt-6">
+                <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-[#222222] border border-[#525252] text-[#959c95]">CVE-2026-142748</span>
+                <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-[#222222] border border-[#525252] text-[#959c95]">CISA KEV</span>
+                <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-[#222222] border border-[#525252] text-[#959c95]">ATT&amp;CK T1190 / T1059</span>
+                <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-[#222222] border border-[#525252] text-[#959c95]">.NET Framework 3.5, 4.6.2 to 4.8.1</span>
+            </div>
+        </header>
+
+        <div class="prose mx-auto mt-10 article-body">
+            <aside class="toc-rail" data-toc aria-label="On this page"></aside>
+
+            <div class="callout">
+                <p class="text-sm"><strong>TL;DR for defenders.</strong> Install the December 2026 .NET Framework
+                security update on every Windows server that runs IIS with ASP.NET, then <strong>restart</strong> it.
+                On most Windows versions the .NET update ships separately from the Windows cumulative update, so a
+                server that only took the cumulative update can still be exposed. Check the framework build, not
+                just the KB list. Then look back through your IIS logs from 8 December onwards: attacks started
+                within a day, and most early ones left the same marks. Below: a request rule for IIS logs, a rule
+                for the IIS worker starting shells, an audit rule that catches the public chain whatever its
+                payload, and a Defender hunt for the compiler. All four are in
+                <a href="https://github.com/umbrasec-labs/umbrasec.dev/tree/master/tools/sigma-pack" target="_blank" rel="noopener">sigma-pack</a>.</p>
+            </div>
+
+            <h2>Why this one matters</h2>
+            <p>
+                Classic ASP.NET on the .NET Framework still runs a lot of the internet's Windows servers: line of
+                business apps, intranet portals, and the web front ends of Microsoft products. NemesIIS needs no
+                account, no custom application and no user action. Searchlight Cyber reproduced it on a fresh
+                Windows install with IIS and ASP.NET turned on and the default website left as it was. Code runs as
+                the IIS application pool identity, and attackers have already tried GodPotato to take that to SYSTEM.
+            </p>
+            <p>
+                Exposure is wide. Kevin Beaumont estimated about 3.7 million internet-facing IIS servers that could
+                be vulnerable (via Tenable). That is an exposure estimate, not a count of attacks. Horizon3.ai
+                confirmed exploitation against a default IIS site, WSUS, RD Web Access, DotNetNuke and an Exchange
+                back end. On the SharePoint server OpenAI tested, the attacker needed an account that can add or
+                edit site content.
+            </p>
+
+            <h3>Timeline</h3>
+            <div class="table-wrap">
+            <table>
+                <thead><tr><th>Date (UTC)</th><th>Event</th><th>Source</th></tr></thead>
+                <tbody>
+                    <tr><td>2 Dec 2026</td><td>Searchlight Cyber and OpenAI report the bug to Microsoft</td><td>watchTowr</td></tr>
+                    <tr><td>8 Dec</td><td>Microsoft ships the fix in the December .NET Framework updates and publishes the CVE</td><td>watchTowr, Field Effect</td></tr>
+                    <tr><td>8 Dec, 23:22</td><td>First attempts reported, from commercial attack-surface scanners</td><td>Arctic Wolf, citing Wiz</td></tr>
+                    <tr><td>9 Dec</td><td>Searchlight's technical write-up; public proof-of-concept code follows</td><td>Searchlight Cyber, Field Effect</td></tr>
+                    <tr><td>9 Dec, about 07:00</td><td>Broader exploitation begins</td><td>Arctic Wolf</td></tr>
+                    <tr><td>9 Dec</td><td>CISA adds the CVE to KEV; federal agencies must fix it by 12 December</td><td>CISA</td></tr>
+                    <tr><td>9 Dec, 16:37</td><td>More than 532 affected servers in about 465 organizations</td><td>Huntress</td></tr>
+                    <tr><td>9 Dec, 21:00</td><td>More than 1,579 servers in about 1,437 organizations, still rising; most only probed so far</td><td>Huntress</td></tr>
+                </tbody>
+            </table>
+            </div>
+            <p>
+                Arctic Wolf counted 34,794 exploit HTTP events in 124 payload families in its own telemetry by
+                9 December. Its first attempt came at about 07:20 UTC that day.
+            </p>
+
+            <h2>The mechanism, at a defender's depth</h2>
+            <p>
+                Field Effect describes NemesIIS as three flaws chained together. You need all three to see why
+                the detections below look where they do.
+            </p>
+            <ol>
+                <li><strong>Legacy path handling.</strong> When an ASP.NET application targets a framework older
+                    than 4.6.2, or names no target at all, the .NET Framework uses its old path code. That code treats
+                    a folder named <code>...</code> (three or more dots) as a parent folder, while HTTP.sys and IIS
+                    treat it as an ordinary name. ASP.NET also uses a weaker suspicious-path check for paths
+                    longer than 259 characters, and that check looks for <code>\..</code> but not for
+                    <code>...</code>. A long path full of three-dot segments can climb out of the web root.</li>
+                <li><strong>Cookieless session handling.</strong> ASP.NET can carry a session in the URL as a
+                    segment like <code>(S(...))</code>. Searchlight found that the native filter that strips such a
+                    segment can lose track of where the query string starts. Backslash traversal that HTTP.sys only
+                    checked as query text ends up in the path.</li>
+                <li><strong>Compiler directive injection.</strong> ASP.NET compiles a page the first time it is
+                    requested. The VB.NET generator writes the page's physical path into an
+                    <code>#ExternalSource("...",1)</code> line without escaping it. A plain double quote is not
+                    allowed in a Windows file name, but a curly or fullwidth quote and the Unicode line separator
+                    (U+2028) are allowed, and the VB compiler reads them as a quote and a line break. Attacker text in
+                    the path closes the directive and starts new code, which sits in a <code>Shared Sub New</code>
+                    (a static constructor) and runs when the page loads, before ASP.NET reports any error.</li>
+            </ol>
+            <p>
+                The public chain points the climb at an ASP.NET page in the Windows component store
+                (<code>C:\Windows\WinSxS</code>) that has no language directive, so it compiles as VB.NET by
+                default. Field Effect warns that the bug is in ASP.NET's path handling and compilation, not in that
+                page: any reachable page that compiles as VB.NET could be a target, so rules that only look for
+                WinSxS can miss a modified exploit. An application set to compile as C# by default did not
+                work with the public proof of concept. Each request that reaches the compiler makes the IIS worker
+                start <code>vbc.exe</code> twice (Huntress).
+            </p>
+            <div class="callout">
+                <p class="text-sm"><strong>Scope note.</strong> This is a defensive write-up. It describes the
+                chain at the level of the public reporting, enough to log, detect and contain it, and contains no
+                request, payload or working exploit. The synthetic test events behind the rules carry single
+                tokens, never a full request.</p>
+            </div>
+
+            <h2>Are you affected?</h2>
+            <p>
+                Affected: ASP.NET on <strong>.NET Framework 3.5 and 4.6.2 to 4.8.1</strong>, on Windows 10 and 11
+                and Windows Server 2016 to 2025, hosted by IIS. <strong>ASP.NET Core and .NET 5 or later are not
+                affected.</strong> Field Effect reports that researchers list Windows Server 2012 and 2012 R2 as
+                vulnerable too, with no Microsoft update for them. Field Effect saw compromised hosts from Server 2012 R2 to 2022.
+            </p>
+            <p>
+                Fixed builds, as Tenable lists them: 4.7.4152.0 for 4.6.2 to 4.7.2, 4.8.4813.0 for 4.8,
+                4.8.9366.0 for 4.8.1 (4.8.10011.0 on Windows 11 26H2), and 2.0.50727.8990, 9077 or 9192 for 3.5,
+                depending on the Windows release. Arctic Wolf's advice is to check the framework build or the
+                component package KB, not the offering KB. One way to read the build of the ASP.NET runtime on a
+                server:
+            </p>
+            <pre><code>(Get-Item "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\System.Web.dll").VersionInfo.FileVersion
+(Get-Item "$env:WINDIR\Microsoft.NET\Framework64\v2.0.50727\System.Web.dll").VersionInfo.FileVersion</code></pre>
+            <p>
+                The first line covers 4.x, the second 3.5. Compare the result with the fixed builds above and with
+                Microsoft's update guide.
+            </p>
+            <p>
+                Patching is not enough on its own: Microsoft advises a restart, and Field Effect notes that the old
+                <code>System.Web.dll</code> stays loaded until the server restarts. To find servers to check, look
+                in your asset inventory and EDR for anything running <code>w3wp.exe</code>, then put the
+                internet-facing ones first, especially Exchange, SharePoint, RD Web Access, WSUS and Citrix
+                portals.
+            </p>
+
+            <h2>What to log</h2>
+            <ul>
+                <li><strong>IIS W3C logs</strong>, with <code>cs-uri-stem</code>, <code>cs-uri-query</code> and
+                    <code>sc-status</code>, kept back to at least 8 December. Default location:
+                    <code>C:\inetpub\logs\LogFiles</code>. Also the HTTP.sys error log in
+                    <code>C:\Windows\System32\LogFiles\HTTPERR</code>. Field Effect warns that IIS can write
+                    Unicode characters as <code>?</code>, spaces as <code>+</code>, and drop cookieless segments
+                    such as <code>/(X(A))/</code>, so search every form.</li>
+                <li><strong>Process creation</strong> with parent and command line: Sysmon event 1, Security event
+                    4688 with command line auditing on, or your EDR. This is where an attacker's commands show up.</li>
+                <li><strong>File system auditing</strong> (Security event 4663) on the WinSxS pages, for
+                    detection 3. It is off by default.</li>
+                <li><strong>Microsoft Defender for Endpoint</strong>, if you have it: <code>DeviceProcessEvents</code>
+                    holds the <code>vbc.exe</code> compiles that detection 4 hunts.</li>
+            </ul>
+
+            <h2>Detection</h2>
+            <p>
+                As in every UMBRASEC write-up, the rules go from the front door to the effect. All four are in
+                <a href="https://github.com/umbrasec-labs/umbrasec.dev/tree/master/tools/sigma-pack" target="_blank" rel="noopener">sigma-pack</a>.
+                Convert the Sigma rules for your SIEM with
+                <a href="https://github.com/SigmaHQ/sigma-cli" target="_blank" rel="noopener">sigma-cli</a>. Every
+                sentence in each rule's notes is tested on synthetic events in the
+                <a href="https://github.com/umbrasec-labs/detections" target="_blank" rel="noopener">Claims Ledger</a>.
+            </p>
+
+            <h3>1. The exploit request in IIS logs</h3>
+            <p>
+                The request has to carry the chain's marks: three-dot segments to climb, and the injected VB.NET
+                with its quote and constructor. The rule matches either the climb to WinSxS or
+                <code>aspnet_webadmin</code>, or the injected tokens in raw, percent-encoded or IIS-substituted
+                form. It does not key on the cookieless segment, because IIS can drop it from the log. Status codes
+                do not tell you whether the code ran, as Field Effect points out: a page can compile, run the
+                payload and still answer 500. So the rule keeps every status.
+            </p>
+            <pre><code>title: NemesIIS Exploit Request in IIS Logs (CVE-2026-142748)
+id: c7376ecf-4a01-485f-95a4-c8b35153b28e
+status: experimental
+description: &gt;
+    A request URI carrying the marks of the NemesIIS exploit (CVE-2026-142748)
+    against classic ASP.NET on IIS. Two shapes match. The first is the public
+    chain: three-dot /.../ path segments, which legacy path handling treats as
+    a parent folder, climbing to a page in the Windows component store
+    (WinSxS) or the aspnet_webadmin folder. The second is the injected VB.NET
+    itself: a curly or fullwidth quote followed by ,1) that closes the
+    generated #ExternalSource line, or the Shared Sub New constructor that
+    holds the payload, in raw, percent-encoded or IIS-substituted form. IIS
+    can log Unicode characters as ? and spaces as +, so ?,1) and Shared+Sub+New
+    are listed too. The cookieless (X(...)) segment is not used: IIS can drop
+    it from the logged path. A match is an attempt, not proof of compromise:
+    the status code does not show whether the code ran, so pair a hit with
+    the process rule on the same host.
+    Blind spots: a variant that targets a VB page inside the web root needs no
+    /.../ climb, so only its injected tokens can match, and a variant that
+    encodes those another way is not covered. Log pipelines that decode or
+    rewrite the URI differently from IIS, or keep only part of a long URI,
+    may show none of these strings. In-process payloads that never start a
+    child process are invisible to the process rule, so this request rule is
+    the only evidence of them.
+references:
+    - https://attack.mitre.org/techniques/T1190/
+    - https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+    - https://www.slcyber.io/research/nemesiis-writeup
+    - https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748
+    - https://arcticwolf.com/resources/blog/nemesiis-cve-2026-142748-unauthenticated-remote-code-execution-in-asp-net-on-net-framework-exploited/
+    - https://www.nextron-systems.com/2026/12/09/nemesiis-cve-2026-142748-yara-rules-for-thor-and-thor-lite/
+    - https://umbrasec.dev/research/nemesiis-iis-aspnet-rce.html
+author: UMBRASEC
+date: 2026-12-10
+tags:
+    - attack.initial-access
+    - attack.t1190
+logsource:
+    category: webserver
+    product: windows
+    service: iis
+detection:
+    selection_dots:
+        cs-uri-stem|contains: '/.../'
+    selection_target:
+        cs-uri-stem|contains:
+            - '/WinSxS/'
+            - 'aspnet_webadmin'
+    selection_vb_close:
+        cs-uri-stem|contains:
+            - '”,1)'
+            - '“,1)'
+            - '＂,1)'
+            - '\?,1)'
+            - '%E2%80%9D,1)'
+            - '%E2%80%9C,1)'
+            - '%EF%BC%82,1)'
+            - '%E2%80%9D%2C1%29'
+            - '%E2%80%9C%2C1%29'
+            - '%EF%BC%82%2C1%29'
+    selection_vb_ctor:
+        cs-uri-stem|contains:
+            - 'Shared Sub New'
+            - 'Shared+Sub+New'
+            - 'Shared%20Sub%20New'
+    condition: (selection_dots and selection_target) or 1 of selection_vb_*
+falsepositives:
+    - Attack-surface and vulnerability scanners sending the public request after disclosure
+    - Exploit attempts against hosts that are already patched, which IIS answers with 400
+    - Your own test of a public proof of concept against a lab server
+level: medium</code></pre>
+            <div class="callout">
+                <p class="text-sm"><strong>Tuning note.</strong> Scanners have sent the public request to every IIS
+                server on the internet since 9 December, so expect hits on patched hosts. Treat a 400 from a
+                patched server as noise. Treat a hit on a server you have not confirmed as patched as a reason to
+                look at its process telemetry for the same minute. If your logs come through a proxy or WAF, map
+                <code>cs-uri-stem</code> to the field that holds the raw path. Nextron's log YARA skips 404
+                answers to cut scanner noise; do the same with an <code>sc-status</code> filter if the volume
+                hurts, but keep the 404s somewhere: the public proof of concept gets a 404 when its WinSxS folder
+                name is wrong, so a run of 404s can come just before the request that worked.</p>
+            </div>
+            <p>
+                To look back before the rule existed, search the raw logs on each server. This reads every W3C log
+                under the default folder for the strings the rule uses; a hit is a lead, not a verdict:
+            </p>
+            <pre><code>Get-ChildItem C:\inetpub\logs\LogFiles -Recurse -Filter *.log |
+    Select-String -SimpleMatch -Pattern '/.../', 'Shared+Sub+New', '%E2%80%9D', '?,1)', 'WinSxS' |
+    Select-Object Path, LineNumber, Line</code></pre>
+
+            <h3>2. The IIS worker starts a shell or a recon tool</h3>
+            <p>
+                Every command Field Effect detected had the same shape: <code>w3wp.exe</code> starting a command
+                interpreter. Early operators ran canary commands (<code>whoami</code> with an echo marker),
+                discovery (<code>hostname</code>, <code>systeminfo</code>, <code>ipconfig</code>,
+                <code>tasklist</code>, <code>netstat -ano</code>, <code>net user</code>, <code>route print</code>),
+                and searches of the web root for <code>connectionString</code>, <code>machineKey</code> and cloud
+                keys. Huntress then saw <code>certutil</code> fetch GodPotato as <code>C:\Windows\Temp\gp.exe</code>,
+                XMRig as <code>nm-helper.exe</code> with a Stratum relay at <code>C:\Windows\Temp\svchost.exe</code>,
+                and PowerShell reverse shells, one of them on a domain controller. Command output went to files such
+                as <code>C:\Windows\Temp\o_*.txt</code> and <code>nmx_*.txt</code> (Field Effect) and
+                <code>C:\Windows\Temp\KB&lt;digits&gt;.tmp</code> (Huntress).
+            </p>
+            <pre><code>title: IIS Worker Process Starts a Shell or Recon Tool
+id: 7175fc91-15b8-49df-9910-04888af1f9ad
+status: experimental
+description: &gt;
+    The IIS worker process (w3wp.exe) started a command shell, PowerShell or
+    a discovery or download utility. An ASP.NET application rarely does this
+    while serving requests. In the NemesIIS (CVE-2026-142748) exploitation
+    that began on 9 December 2026, every command that Field Effect detected
+    came from w3wp.exe starting a command interpreter, and Huntress and Field
+    Effect list whoami, hostname, systeminfo, ipconfig, tasklist, netstat,
+    net and route for discovery and certutil and curl for downloads, with
+    BITS as a fallback in Arctic Wolf's cases. The same parent and child
+    also mark any other web shell or IIS exploit, so a match does not name
+    the CVE. The compiler that ASP.NET starts for every new page (vbc.exe,
+    csc.exe, cvtres.exe) is not listed, because w3wp.exe starts it in normal
+    use.
+    Blind spots: payloads that run inside w3wp.exe and start no process
+    (reading machine keys, setting headers, loading an assembly) are not
+    seen. The child is matched on its image name, so a renamed copy of a
+    listed tool is missed, and so is a tool that is not listed. Commands
+    started by a child of the shell (findstr under cmd.exe) match through
+    their parent shell only.
+references:
+    - https://attack.mitre.org/techniques/T1190/
+    - https://attack.mitre.org/techniques/T1059/
+    - https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748
+    - https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet
+    - https://arcticwolf.com/resources/blog/nemesiis-cve-2026-142748-unauthenticated-remote-code-execution-in-asp-net-on-net-framework-exploited/
+    - https://umbrasec.dev/research/nemesiis-iis-aspnet-rce.html
+author: UMBRASEC
+date: 2026-12-10
+tags:
+    - attack.initial-access
+    - attack.t1190
+    - attack.execution
+    - attack.t1059
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_parent:
+        ParentImage|endswith: '\w3wp.exe'
+    selection_child:
+        Image|endswith:
+            - '\cmd.exe'
+            - '\powershell.exe'
+            - '\pwsh.exe'
+            - '\whoami.exe'
+            - '\hostname.exe'
+            - '\systeminfo.exe'
+            - '\ipconfig.exe'
+            - '\tasklist.exe'
+            - '\netstat.exe'
+            - '\net.exe'
+            - '\net1.exe'
+            - '\route.exe'
+            - '\certutil.exe'
+            - '\curl.exe'
+            - '\bitsadmin.exe'
+    condition: selection_parent and selection_child
+falsepositives:
+    - Web applications that shell out by design, such as a report or PDF generator that runs a command line tool
+    - An IIS-hosted admin page that runs scripts for operators
+    - Your own test of a public proof of concept against a lab server
+level: high</code></pre>
+            <div class="callout">
+                <p class="text-sm"><strong>Tuning note.</strong> Run it in report-only mode for a week first. Most
+                IIS servers never start a shell; the ones that do usually belong to one app pool with one known
+                command line, which you can allow by <code>CommandLine</code> without allowing the parent. This is
+                also the classic web shell rule, so a hit on a server that is already patched still matters:
+                someone may have got in earlier, or come back with a stolen machine key.</p>
+            </div>
+
+            <h3>3. The IIS worker reads a page from the component store</h3>
+            <p>
+                Field Effect calls a file access audit on the WinSxS page a high-fidelity detection, and it is: no
+                IIS site serves pages from the component store, so <code>w3wp.exe</code> reading one means the
+                climb worked, whatever the payload. It does not depend on the request being logged the way rule
+                1 expects, or on the payload starting a process. The catch is setup. Windows writes event 4663 only
+                for files with an audit entry, so you need to turn on the File System audit subcategory and add a
+                ReadData audit entry to the <code>.aspx</code> files under WinSxS:
+            </p>
+            <pre><code>auditpol /set /subcategory:"File System" /success:enable
+$rule = New-Object System.Security.AccessControl.FileSystemAuditRule('Everyone', 'ReadData', 'Success')
+Get-ChildItem "$env:WINDIR\WinSxS" -Recurse -Filter *.aspx -ErrorAction SilentlyContinue | ForEach-Object {
+    $sec = New-Object System.Security.AccessControl.FileSecurity
+    $sec.AddAuditRule($rule)
+    [System.IO.File]::SetAccessControl($_.FullName, $sec)
+}</code></pre>
+            <p>
+                Run it as an administrator in Windows PowerShell 5.1. It is meant to write only the audit list of those files, not their permissions or
+                owner, and new servicing can add pages, so re-run it after updates. Then the rule:
+            </p>
+            <pre><code>title: IIS Worker Process Reads an ASPX Page from the Component Store
+id: 94d799d0-dc76-46dc-81ab-ea40a198a34c
+status: experimental
+description: &gt;
+    The IIS worker process (w3wp.exe) opened an .aspx file inside the Windows
+    component store (C:\Windows\WinSxS). No IIS site serves pages from there.
+    The public NemesIIS (CVE-2026-142748) chain climbs out of the web root to
+    a page under WinSxS that has no language directive, so ASP.NET compiles
+    it as VB.NET with the attacker's code inside. Field Effect calls a file
+    access audit on that page a high-fidelity detection. Event 4663 is only
+    written where an audit entry exists: turn on Audit File System and add a
+    ReadData audit entry for Everyone on the .aspx files under WinSxS (the
+    writeup shows how), or the rule never fires.
+    Blind spots: a variant that compiles a VB page outside WinSxS does not
+    touch these files. A file reached through a hard link outside WinSxS
+    may be logged under that other path.
+references:
+    - https://attack.mitre.org/techniques/T1190/
+    - https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748
+    - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4663
+    - https://umbrasec.dev/research/nemesiis-iis-aspnet-rce.html
+author: UMBRASEC
+date: 2026-12-10
+tags:
+    - attack.initial-access
+    - attack.t1190
+logsource:
+    product: windows
+    service: security
+    definition: 'Requirements: Audit File System enabled and a ReadData audit entry (SACL) on the .aspx files under C:\Windows\WinSxS'
+detection:
+    selection:
+        EventID: 4663
+        ProcessName|endswith: '\w3wp.exe'
+        ObjectName|contains: '\WinSxS\'
+    selection_ext:
+        ObjectName|endswith: '.aspx'
+    condition: selection and selection_ext
+falsepositives:
+    - Your own test of a public proof of concept against a lab server
+level: high</code></pre>
+
+            <h3>4. Hunt: the IIS worker compiles VB.NET where it never did before</h3>
+            <p>
+                Some payloads never start a process. Field Effect describes in-process payloads that set headers,
+                read machine keys or take commands in headers, and Arctic Wolf saw code that tried to read the
+                machine key through reflection. Rule 2 cannot see those. The compile still happens, though: every exploit request that
+                reaches the compiler starts <code>vbc.exe</code> under <code>w3wp.exe</code>. Legitimate VB.NET
+                sites do that too, so a compile alone is not an alert. A first compile on a server that had none in
+                the last month is worth a look. This Defender Advanced Hunting query finds those servers and shows
+                the worker's shells next to them:
+            </p>
+            <pre><code>// w3wp.exe started the VB.NET compiler on a device where it had not in the baseline, shown with the shells and recon tools IIS workers started there
+// Source writeup: https://umbrasec.dev/research/nemesiis-iis-aspnet-rce.html
+// Every NemesIIS request that reaches the compiler makes w3wp.exe start vbc.exe, twice
+// per request (Huntress). That happens even when the payload stays inside the worker and
+// starts nothing else, which the pack's Sigma rule iis-worker-spawns-shell-or-recon
+// cannot see. ASP.NET also starts vbc.exe for any VB.NET page it compiles, and Field
+// Effect notes that legitimate applications do, so a compile alone is not an alert.
+// This query keeps only devices where w3wp.exe started vbc.exe in the hunt window and
+// never in the baseline before it. On a server whose sites are C# or precompiled, a VB
+// compile is new.
+// For each device it shows the first and last compile in the window, how many there
+// were, the app pools (from the worker's -ap argument), and the shells and recon tools
+// that any IIS worker on the device started in the window (the Sigma rule's list).
+// This is a hunt, not an alert: run it daily over the day that just closed.
+// Tuning: Advanced hunting keeps 30 days, so HuntWindow plus Baseline stays at 30d or
+// less. A server where a VB.NET site recycles more often than Baseline drops out on its
+// own after its first appearance.
+// False positive: a VB.NET application deployed, updated or first browsed in the hunt
+//   window, on a server where none compiled in the baseline.
+// False positive: a device onboarded to Defender during the baseline, whose earlier
+//   compiles are not in the table.
+// Limitation: a device that compiled VB.NET pages in the baseline is dropped, so an
+// attack on a server that already runs a VB.NET site is not shown here; the Sigma rule
+// still sees its shells.
+let HuntWindow = 1d;
+let Baseline = 29d;
+let WorkerChildren = dynamic(["cmd.exe", "powershell.exe", "pwsh.exe", "whoami.exe",
+    "hostname.exe", "systeminfo.exe", "ipconfig.exe", "tasklist.exe", "netstat.exe",
+    "net.exe", "net1.exe", "route.exe", "certutil.exe", "curl.exe", "bitsadmin.exe"]);
+let Compiles = DeviceProcessEvents
+    | where Timestamp &gt; ago(HuntWindow + Baseline)
+    | where InitiatingProcessFileName =~ "w3wp.exe" and FileName =~ "vbc.exe";
+let SeenBefore = Compiles
+    | where Timestamp &lt;= ago(HuntWindow)
+    | distinct DeviceId;
+let Children = DeviceProcessEvents
+    | where Timestamp &gt; ago(HuntWindow)
+    | where InitiatingProcessFileName =~ "w3wp.exe" and FileName in~ (WorkerChildren)
+    | summarize ChildTools = make_set(FileName, 20),
+                ChildCommands = make_set(ProcessCommandLine, 20)
+             by DeviceId;
+Compiles
+| where Timestamp &gt; ago(HuntWindow)
+| where DeviceId !in (SeenBefore)
+| extend AppPool = extract(@'-ap\s+"([^"]+)"', 1, InitiatingProcessCommandLine)
+| summarize FirstCompile = min(Timestamp), LastCompile = max(Timestamp),
+            VbCompiles = count(), AppPools = make_set(AppPool, 10)
+         by DeviceId, DeviceName
+| join kind=leftouter Children on DeviceId
+| project FirstCompile, LastCompile, DeviceName, VbCompiles, AppPools, ChildTools,
+          ChildCommands, DeviceId
+| order by FirstCompile asc</code></pre>
+            <p>
+                For a server that already runs a VB.NET site, the hunt says nothing. Use rules 1 to 3 there, and
+                the Temporary ASP.NET Files scan below.
+            </p>
+
+            <h2>Other public detection</h2>
+            <p>
+                Nextron Systems published five YARA rules on 9 December, in a pull request to its signature-base
+                repository that was still open when we read it. Two scan IIS, HTTPERR, WAF and other request logs,
+                and the request one skips lines answered 404. Two match exploit requests in captured traffic or
+                exploit code. The fifth matches the injected VB.NET in the generated sources and compiled assemblies under
+                Temporary ASP.NET Files (by default
+                <code>C:\Windows\Microsoft.NET\Framework64\v4.0.30319\Temporary ASP.NET Files</code>). That last
+                one is the best way to confirm a compile on disk after the fact. They run in the free THOR Lite,
+                which reads logs line by line. Nextron also submitted four Sigma rules to SigmaHQ. Ours overlap with
+                theirs on the request. What they add here is the audit rule, which needs no payload to fire, and the
+                first-seen compile hunt, which sees payloads that never start a process.
+            </p>
+
+            <h2>If a rule fires: contain it</h2>
+            <p>
+                Treat a confirmed hit on rule 2, 3 or the hunt as host compromise. Working from your
+                <a href="../guide/detection-and-response">incident response plan</a>:
+            </p>
+            <ul>
+                <li><strong>Isolate the server through EDR</strong> rather than rebuilding it straight away, and
+                    keep the IIS and HTTPERR logs, the Temporary ASP.NET Files folder, and
+                    <code>C:\Windows\Temp</code>.</li>
+                <li><strong>Look for what stays.</strong> New <code>.aspx</code> or <code>.ashx</code> files in web
+                    roots (Arctic Wolf names <code>resp1a2b3.aspx</code> and <code>nms_k7p.aspx</code> as write
+                    targets), new services, scheduled tasks, and the files named in detection 2.</li>
+                <li><strong>Rotate the machine keys.</strong> The update does not change existing ASP.NET machine
+                    keys (Blackpoint, via Tenable), and Field Effect warns that a stolen key can give code execution
+                    again after patching. Keys can sit in <code>web.config</code>, in
+                    <code>machine.config</code>, or be auto-generated under
+                    <code>HKLM\SOFTWARE\Microsoft\ASP.NET\4.0.30319.0\AutoGenKeys</code>.</li>
+                <li><strong>Rotate every secret the server could read:</strong> connection strings, cloud keys and
+                    managed identity tokens. Attackers searched web roots for exactly these.</li>
+                <li><strong>Scope the reporting question early.</strong> If customer data was within reach, your
+                    <a href="../guide/detection-and-response">notification clocks</a> may have started.</li>
+            </ul>
+
+            <h2>Mitigation, in priority order</h2>
+            <ul>
+                <li><strong>Install the December .NET Framework update and restart.</strong> This is the fix.
+                    Confirm the build on each server.</li>
+                <li><strong>Until you can patch, set a target framework.</strong> The author of a public proof of
+                    concept reported that <code>&lt;httpRuntime targetFramework="4.8" /&gt;</code> in
+                    <code>web.config</code> stopped it in their lab. The <code>AppContextSwitchOverrides</code>
+                    setting for legacy path handling did not, on a site with no target framework. Retargeting can
+                    change application behaviour, so test it, and it is not a fix.</li>
+                <li><strong>Put WAF rules in front of IIS</strong> for encoded curly and fullwidth quotes, line
+                    separators, very long paths, three-dot segments and cookieless segments. Microsoft published
+                    Azure WAF custom rules; Arctic Wolf's advice is that they complement patching, and do not replace
+                    it.</li>
+                <li><strong>Remove ASP.NET from servers that only serve static files</strong>, and run app pools
+                    with the least privilege they need.</li>
+            </ul>
+
+            <h2>Honest limitations</h2>
+            <ul>
+                <li>None of these rules has run against a real NemesIIS log or a real compromised host here. The
+                    Claims Ledger proves the rule logic on synthetic events, and the way IIS writes the exploit into
+                    <code>cs-uri-stem</code> follows Field Effect's notes rather than a log we have seen.</li>
+                <li>A request with none of the listed tokens passes rule 1, such as a variant aimed at a VB.NET page
+                    inside the web root that encodes its quote another way.</li>
+                <li>A payload that stays inside <code>w3wp.exe</code> starts no process, so rule 2 misses it and
+                    only rules 1 and 3 and the hunt can see it.</li>
+                <li>Rule 3 fires only where the audit subcategory and the audit entries are in place. The setup
+                    script has not been run on a Windows host here, so test it on one server first.</li>
+                <li>The hunt drops any server that compiled VB.NET pages in the month before, so it is blind on
+                    servers that run VB.NET sites.</li>
+                <li>The figures are vendor telemetry from 9 and 10 December and will date quickly. Sources disagree
+                    on some points, such as whether Windows Server 2012 is affected and which KB numbers apply, and
+                    Microsoft's update guide page could not be read in full here, so check builds against it.</li>
+                <li>Patching closes the bug but does not remove an attacker who is already in, or one who holds a
+                    stolen machine key.</li>
+            </ul>
+
+            <h2>References</h2>
+            <ul>
+                <li><a href="https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748" target="_blank" rel="noopener">Microsoft - Security Update Guide, CVE-2026-142748</a></li>
+                <li><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener">CISA - Known Exploited Vulnerabilities Catalog (added 9 Dec 2026, due 12 Dec)</a></li>
+                <li><a href="https://www.slcyber.io/research/nemesiis-writeup" target="_blank" rel="noopener">Searchlight Cyber - NemesIIS technical write-up (9 Dec 2026)</a></li>
+                <li><a href="https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748" target="_blank" rel="noopener">Field Effect - Mass exploitation of NemesIIS against IIS servers</a></li>
+                <li><a href="https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet" target="_blank" rel="noopener">Huntress - Exploitation of NemesIIS targets IIS servers running ASP.NET</a></li>
+                <li><a href="https://arcticwolf.com/resources/blog/nemesiis-cve-2026-142748-unauthenticated-remote-code-execution-in-asp-net-on-net-framework-exploited/" target="_blank" rel="noopener">Arctic Wolf - NemesIIS exploited within hours of disclosure</a></li>
+                <li><a href="https://www.tenable.com/blog/cve-2026-142748-nemesiis-faq-remote-code-execution-in-microsoft-iis-asp-net-framework" target="_blank" rel="noopener">Tenable - NemesIIS FAQ</a></li>
+                <li><a href="https://watchtowr.com/intelligence/nemesiis-microsoft-iis-remote-code-execution-cve-2026-142748/" target="_blank" rel="noopener">watchTowr - NemesIIS intelligence page</a></li>
+                <li><a href="https://www.nextron-systems.com/2026/12/09/nemesiis-cve-2026-142748-yara-rules-for-thor-and-thor-lite/" target="_blank" rel="noopener">Nextron Systems - NemesIIS YARA rules for THOR and THOR Lite</a></li>
+                <li><a href="https://github.com/dinosn/CVE-2026-142748" target="_blank" rel="noopener">dinosn - public proof of concept, with the mitigation test notes cited above</a></li>
+                <li><a href="https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4663" target="_blank" rel="noopener">Microsoft - Event 4663, an attempt was made to access an object</a></li>
+                <li><a href="https://attack.mitre.org/techniques/T1190/" target="_blank" rel="noopener">MITRE ATT&amp;CK - T1190 Exploit Public-Facing Application</a></li>
+            </ul>
+
+            <div class="callout mt-10">
+                <p class="text-sm"><strong>Found an error?</strong> If a detection misfires in your environment or a
+                detail here is wrong, that feedback is welcome -
+                <a href="https://github.com/umbrasec-labs/umbrasec.dev/issues" class="text-[#f25623] hover:text-[#f56e0f]" target="_blank" rel="noopener">open an issue</a>.
+                Corrections are credited.</p>
+            </div>
+
+        </div>
+
+        <!-- end-of-article: share + nav -->
+        <div class="prose mx-auto mt-16 pt-8 border-t border-[#525252]">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <a href="binance-hot-wallet-theft-2026" class="text-sm text-[#f25623] hover:text-[#f56e0f]">← Binance's $6.3B Theft: Nobody Stole a Key</a>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-mono text-[#7d837d] mr-1">Share</span>
+                    <a class="share-btn" href="https://twitter.com/intent/tweet?text=NemesIIS%20%28CVE-2026-142748%29%3A%20Detecting%20the%20One-Request%20IIS%20Takeover&url=https%3A%2F%2Fumbrasec.dev%2Fresearch%2Fnemesiis-iis-aspnet-rce" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><i class="fa-brands fa-x-twitter"></i></a>
+                    <a class="share-btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fumbrasec.dev%2Fresearch%2Fnemesiis-iis-aspnet-rce" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                </div>
+                <a href="./" class="text-sm text-[#f25623] hover:text-[#f56e0f]">All research →</a>
+            </div>
+        </div>
+    </article>
+
+    </main>
+
+    <footer class="border-t border-[#525252] mt-8">
+        <div class="max-w-[1280px] mx-auto px-8 py-14">
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-8 mb-10">
+                <div class="col-span-2">
+                    <a href="../" class="brand flex items-center gap-x-2.5 mb-4">
+                        <div class="logo-badge w-7 h-7 rounded bg-gradient-to-br from-[#f25623] to-[#f56e0f] flex items-center justify-center">
+                            <span class="font-bold text-[#171717] text-lg leading-none mt-px">U</span>
+                        </div>
+                        <span class="glitch font-semibold text-2xl tracking-[-0.03em]" data-text="UMBRASEC">UMBRASEC</span>
+                    </a>
+                    <p class="text-sm text-[#959c95] max-w-[300px] leading-relaxed">
+                        Trace the technique. Forge the rule. An independent defensive security project - detection engineering, threat analysis, and open-source tools.
+                    </p>
+                </div>
+                <div>
+                    <div class="font-mono text-[10px] tracking-[1.5px] text-[#7d837d] uppercase mb-3">Guide</div>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="../guide/foundation" class="text-[#959c95] hover:text-[#f25623]">Foundation</a></li>
+                        <li><a href="../guide/identity-and-access" class="text-[#959c95] hover:text-[#f25623]">Identity &amp; Access</a></li>
+                        <li><a href="../guide/detection-and-response" class="text-[#959c95] hover:text-[#f25623]">Detection &amp; Response</a></li>
+                        <li><a href="../guide/governance-and-maturity" class="text-[#959c95] hover:text-[#f25623]">Governance &amp; Maturity</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <div class="font-mono text-[10px] tracking-[1.5px] text-[#7d837d] uppercase mb-3">Research</div>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="../research/" class="text-[#959c95] hover:text-[#f25623]">All writeups</a></li>
+                        <li><a href="../feed.xml" class="text-[#959c95] hover:text-[#f25623]">RSS feed</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <div class="font-mono text-[10px] tracking-[1.5px] text-[#7d837d] uppercase mb-3">Open Source</div>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="../tools/" class="text-[#959c95] hover:text-[#f25623]">All tools</a></li>
+                        <li><a href="https://umbrasec-labs.github.io/BlueTeamMapper/" class="text-[#959c95] hover:text-[#f25623]">Blue Team Mapper</a></li>
+                        <li><a href="https://umbrasec-labs.github.io/RedTeamMapper/" class="text-[#959c95] hover:text-[#f25623]">Red Team Mapper</a></li>
+                        <li><a href="https://github.com/umbrasec-labs/umbrasec.dev" target="_blank" rel="noopener" class="text-[#959c95] hover:text-[#f25623]">GitHub</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-[#525252] pt-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div class="font-mono text-xs text-[#959c95]">
+                    © 2026 UMBRASEC · <a href="../about" class="hover:text-[#f25623]">About</a> · <a href="../#contact" class="hover:text-[#f25623]">Contact</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../assets/umbra.js" defer></script>
+</body>
+</html>
