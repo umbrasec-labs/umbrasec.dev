@@ -2,6 +2,23 @@
   "_comment": "Single source of truth for all research articles. Add one entry per article (newest first), then run: python3 tools/site-build/build_indexes.py. The generator rewrites the homepage featured trio, the research index cards + count, feed.xml, the sitemap research entries, the command palette, and every article's prev/next nav. Raw text only: use literal & and \" - the generator escapes per output format. Categories: threat | detection | ai | tooling. Optional \"updated\" (YYYY-MM-DD): set it whenever you add a dated \"Updated\" note to an article; the sitemap lastmod uses it instead of date.",
   "articles": [
     {
+      "slug": "nemesiis-iis-aspnet-rce",
+      "title": "NemesIIS (CVE-2026-142748): Detecting the One-Request IIS Takeover",
+      "nav_title": "NemesIIS: Detecting the One-Request IIS Takeover",
+      "category": "detection",
+      "date": "2026-12-10",
+      "read_min": 14,
+      "home_blurb": "One GET request gives code execution on a Windows server running classic ASP.NET on IIS. Microsoft fixed it on 8 December, attacks started the next day, and CISA added it to KEV. How the chain works, who is exposed, and four detections: the request in IIS logs, the IIS worker starting shells, a WinSxS audit rule and a Defender compile hunt.",
+      "card_blurb": "NemesIIS (CVE-2026-142748): unauthenticated code execution in ASP.NET on .NET Framework under IIS, exploited within a day and in CISA KEV. The three-flaw chain at a defender's depth, which builds are fixed, what to log, three Sigma rules, a Defender hunt for first-seen VB.NET compiles, and response steps including machine key rotation.",
+      "feed_desc": "NemesIIS (CVE-2026-142748) lets an unauthenticated attacker run code on Windows servers that host classic ASP.NET on .NET Framework 3.5 or 4.6.2 to 4.8.1 under IIS, with one GET request. Microsoft fixed it on 8 December 2026; exploitation began the next day and CISA added it to KEV on 9 December. The chain (legacy path handling, cookieless session handling, VB.NET compiler directive injection) at a defender's depth, fixed builds and the restart, what to log, a Sigma rule for the request in IIS logs, a rule for w3wp.exe starting shells and recon tools, an audit rule for w3wp.exe reading pages in WinSxS, a Defender hunt for first-seen VB.NET compiles, and containment including machine key rotation.",
+      "palette": {
+        "label": "NemesIIS: Detecting the One-Request IIS Takeover",
+        "hint": "CVE-2026-142748",
+        "icon": "fa-bug",
+        "keywords": "nemesiis cve-2026-142748 iis asp.net .net framework w3wp rce winsxs vbc cisa kev sigma kql defender t1190 t1059 exchange sharepoint wsus"
+      }
+    },
+    {
       "slug": "binance-hot-wallet-theft-2026",
       "title": "Binance's $6.3B Theft: Nobody Stole a Key",
       "nav_title": "Binance's $6.3B Theft: Nobody Stole a Key",

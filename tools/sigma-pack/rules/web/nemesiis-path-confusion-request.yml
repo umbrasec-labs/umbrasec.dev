@@ -1,0 +1,71 @@
+title: NemesIIS Exploit Request in IIS Logs (CVE-2026-142748)
+id: c7376ecf-4a01-485f-95a4-c8b35153b28e
+status: experimental
+description: >
+    A request URI carrying the marks of the NemesIIS exploit (CVE-2026-142748)
+    against classic ASP.NET on IIS. Two shapes match. The first is the public
+    chain: three-dot /.../ path segments, which legacy path handling treats as
+    a parent folder, climbing to a page in the Windows component store
+    (WinSxS) or the aspnet_webadmin folder. The second is the injected VB.NET
+    itself: a curly or fullwidth quote followed by ,1) that closes the
+    generated #ExternalSource line, or the Shared Sub New constructor that
+    holds the payload, in raw, percent-encoded or IIS-substituted form. IIS
+    can log Unicode characters as ? and spaces as +, so ?,1) and Shared+Sub+New
+    are listed too. The cookieless (X(...)) segment is not used: IIS can drop
+    it from the logged path. A match is an attempt, not proof of compromise:
+    the status code does not show whether the code ran, so pair a hit with
+    the process rule on the same host.
+    Blind spots: a variant that targets a VB page inside the web root needs no
+    /.../ climb, so only its injected tokens can match, and a variant that
+    encodes those another way is not covered. Log pipelines that decode or
+    rewrite the URI differently from IIS, or keep only part of a long URI,
+    may show none of these strings. In-process payloads that never start a
+    child process are invisible to the process rule, so this request rule is
+    the only evidence of them.
+references:
+    - https://attack.mitre.org/techniques/T1190/
+    - https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+    - https://www.slcyber.io/research/nemesiis-writeup
+    - https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748
+    - https://arcticwolf.com/resources/blog/nemesiis-cve-2026-142748-unauthenticated-remote-code-execution-in-asp-net-on-net-framework-exploited/
+    - https://www.nextron-systems.com/2026/12/09/nemesiis-cve-2026-142748-yara-rules-for-thor-and-thor-lite/
+    - https://umbrasec.dev/research/nemesiis-iis-aspnet-rce.html
+author: UMBRASEC
+date: 2026-12-10
+tags:
+    - attack.initial-access
+    - attack.t1190
+logsource:
+    category: webserver
+    product: windows
+    service: iis
+detection:
+    selection_dots:
+        cs-uri-stem|contains: '/.../'
+    selection_target:
+        cs-uri-stem|contains:
+            - '/WinSxS/'
+            - 'aspnet_webadmin'
+    selection_vb_close:
+        cs-uri-stem|contains:
+            - '”,1)'
+            - '“,1)'
+            - '＂,1)'
+            - '\?,1)'
+            - '%E2%80%9D,1)'
+            - '%E2%80%9C,1)'
+            - '%EF%BC%82,1)'
+            - '%E2%80%9D%2C1%29'
+            - '%E2%80%9C%2C1%29'
+            - '%EF%BC%82%2C1%29'
+    selection_vb_ctor:
+        cs-uri-stem|contains:
+            - 'Shared Sub New'
+            - 'Shared+Sub+New'
+            - 'Shared%20Sub%20New'
+    condition: (selection_dots and selection_target) or 1 of selection_vb_*
+falsepositives:
+    - Attack-surface and vulnerability scanners sending the public request after disclosure
+    - Exploit attempts against hosts that are already patched, which IIS answers with 400
+    - Your own test of a public proof of concept against a lab server
+level: medium

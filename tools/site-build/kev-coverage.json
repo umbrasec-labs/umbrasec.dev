@@ -47,6 +47,24 @@
       ]
     },
     {
+      "cve": "CVE-2026-142748",
+      "tier": "partial",
+      "kev": true,
+      "label": "Microsoft .NET Framework",
+      "note": "Request, process and audit rules plus a compile hunt. Payloads that start no process miss the process rule, the audit rule needs setup, and the request rule only knows the public chain's tokens.",
+      "rules": [
+        "rules/web/nemesiis-path-confusion-request.yml",
+        "rules/windows/iis-worker-spawns-shell-or-recon.yml",
+        "rules/windows/iis-worker-reads-winsxs-aspx.yml",
+        "queries/kql/iis-worker-vb-compile-first-seen.kql"
+      ],
+      "article": "nemesiis-iis-aspnet-rce",
+      "attack": [
+        "T1190",
+        "T1059"
+      ]
+    },
+    {
       "cve": "CVE-2026-48710",
       "tier": "writeup",
       "kev": true,

@@ -1,0 +1,53 @@
+// UMBRASEC sigma-pack - NemesIIS (CVE-2026-142748): the IIS worker compiles VB.NET on a server where it did not before (T1190)
+// w3wp.exe started the VB.NET compiler on a device where it had not in the baseline, shown with the shells and recon tools IIS workers started there
+// Source writeup: https://umbrasec.dev/research/nemesiis-iis-aspnet-rce.html
+// Every NemesIIS request that reaches the compiler makes w3wp.exe start vbc.exe, twice
+// per request (Huntress). That happens even when the payload stays inside the worker and
+// starts nothing else, which the pack's Sigma rule iis-worker-spawns-shell-or-recon
+// cannot see. ASP.NET also starts vbc.exe for any VB.NET page it compiles, and Field
+// Effect notes that legitimate applications do, so a compile alone is not an alert.
+// This query keeps only devices where w3wp.exe started vbc.exe in the hunt window and
+// never in the baseline before it. On a server whose sites are C# or precompiled, a VB
+// compile is new.
+// For each device it shows the first and last compile in the window, how many there
+// were, the app pools (from the worker's -ap argument), and the shells and recon tools
+// that any IIS worker on the device started in the window (the Sigma rule's list).
+// This is a hunt, not an alert: run it daily over the day that just closed.
+// Tuning: Advanced hunting keeps 30 days, so HuntWindow plus Baseline stays at 30d or
+// less. A server where a VB.NET site recycles more often than Baseline drops out on its
+// own after its first appearance.
+// False positive: a VB.NET application deployed, updated or first browsed in the hunt
+//   window, on a server where none compiled in the baseline.
+// False positive: a device onboarded to Defender during the baseline, whose earlier
+//   compiles are not in the table.
+// Limitation: a device that compiled VB.NET pages in the baseline is dropped, so an
+// attack on a server that already runs a VB.NET site is not shown here; the Sigma rule
+// still sees its shells.
+let HuntWindow = 1d;
+let Baseline = 29d;
+let WorkerChildren = dynamic(["cmd.exe", "powershell.exe", "pwsh.exe", "whoami.exe",
+    "hostname.exe", "systeminfo.exe", "ipconfig.exe", "tasklist.exe", "netstat.exe",
+    "net.exe", "net1.exe", "route.exe", "certutil.exe", "curl.exe", "bitsadmin.exe"]);
+let Compiles = DeviceProcessEvents
+    | where Timestamp > ago(HuntWindow + Baseline)
+    | where InitiatingProcessFileName =~ "w3wp.exe" and FileName =~ "vbc.exe";
+let SeenBefore = Compiles
+    | where Timestamp <= ago(HuntWindow)
+    | distinct DeviceId;
+let Children = DeviceProcessEvents
+    | where Timestamp > ago(HuntWindow)
+    | where InitiatingProcessFileName =~ "w3wp.exe" and FileName in~ (WorkerChildren)
+    | summarize ChildTools = make_set(FileName, 20),
+                ChildCommands = make_set(ProcessCommandLine, 20)
+             by DeviceId;
+Compiles
+| where Timestamp > ago(HuntWindow)
+| where DeviceId !in (SeenBefore)
+| extend AppPool = extract(@'-ap\s+"([^"]+)"', 1, InitiatingProcessCommandLine)
+| summarize FirstCompile = min(Timestamp), LastCompile = max(Timestamp),
+            VbCompiles = count(), AppPools = make_set(AppPool, 10)
+         by DeviceId, DeviceName
+| join kind=leftouter Children on DeviceId
+| project FirstCompile, LastCompile, DeviceName, VbCompiles, AppPools, ChildTools,
+          ChildCommands, DeviceId
+| order by FirstCompile asc

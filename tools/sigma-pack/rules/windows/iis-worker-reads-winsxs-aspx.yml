@@ -1,0 +1,41 @@
+title: IIS Worker Process Reads an ASPX Page from the Component Store
+id: 94d799d0-dc76-46dc-81ab-ea40a198a34c
+status: experimental
+description: >
+    The IIS worker process (w3wp.exe) opened an .aspx file inside the Windows
+    component store (C:\Windows\WinSxS). No IIS site serves pages from there.
+    The public NemesIIS (CVE-2026-142748) chain climbs out of the web root to
+    a page under WinSxS that has no language directive, so ASP.NET compiles
+    it as VB.NET with the attacker's code inside. Field Effect calls a file
+    access audit on that page a high-fidelity detection. Event 4663 is only
+    written where an audit entry exists: turn on Audit File System and add a
+    ReadData audit entry for Everyone on the .aspx files under WinSxS (the
+    writeup shows how), or the rule never fires.
+    Blind spots: a variant that compiles a VB page outside WinSxS does not
+    touch these files. A file reached through a hard link outside WinSxS
+    may be logged under that other path.
+references:
+    - https://attack.mitre.org/techniques/T1190/
+    - https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748
+    - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4663
+    - https://umbrasec.dev/research/nemesiis-iis-aspnet-rce.html
+author: UMBRASEC
+date: 2026-12-10
+tags:
+    - attack.initial-access
+    - attack.t1190
+logsource:
+    product: windows
+    service: security
+    definition: 'Requirements: Audit File System enabled and a ReadData audit entry (SACL) on the .aspx files under C:\Windows\WinSxS'
+detection:
+    selection:
+        EventID: 4663
+        ProcessName|endswith: '\w3wp.exe'
+        ObjectName|contains: '\WinSxS\'
+    selection_ext:
+        ObjectName|endswith: '.aspx'
+    condition: selection and selection_ext
+falsepositives:
+    - Your own test of a public proof of concept against a lab server
+level: high
