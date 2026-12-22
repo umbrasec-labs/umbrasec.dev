@@ -160,7 +160,7 @@ class Asset(Fixture):
         (self.claims / "thing.yml").write_text("claims:\n  - id: a\n  - id: b\n  - id: c\n")
         out = self.render([entry()], self.claims)["entries"][0]
         self.assertEqual(out["claims"], 3)
-        self.assertEqual(out["rules"], [{"name": "thing.yml", "url": kc.RULE_URL + RULE}])
+        self.assertEqual(out["rules"], [{"name": "thing.yml", "url": "/rules/thing"}])
         self.assertEqual(out["article"], {"title": "A post", "url": "/research/post"})
         self.assertEqual(out["tier"], "rule")
 

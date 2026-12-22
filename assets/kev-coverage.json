@@ -9,11 +9,11 @@
       "rules": [
         {
           "name": "litellm-proxy-spawns-shell.yml",
-          "url": "https://github.com/umbrasec-labs/umbrasec.dev/blob/master/tools/sigma-pack/rules/linux/litellm-proxy-spawns-shell.yml"
+          "url": "/rules/litellm-proxy-spawns-shell"
         },
         {
           "name": "litellm-mcp-test-endpoint.yml",
-          "url": "https://github.com/umbrasec-labs/umbrasec.dev/blob/master/tools/sigma-pack/rules/web/litellm-mcp-test-endpoint.yml"
+          "url": "/rules/litellm-mcp-test-endpoint"
         }
       ],
       "article": {
@@ -35,11 +35,11 @@
       "rules": [
         {
           "name": "metabase-reset-password-sqli.yml",
-          "url": "https://github.com/umbrasec-labs/umbrasec.dev/blob/master/tools/sigma-pack/rules/web/metabase-reset-password-sqli.yml"
+          "url": "/rules/metabase-reset-password-sqli"
         },
         {
           "name": "metabase-reset-password-burst.yml",
-          "url": "https://github.com/umbrasec-labs/umbrasec.dev/blob/master/tools/sigma-pack/rules/web/metabase-reset-password-burst.yml"
+          "url": "/rules/metabase-reset-password-burst"
         }
       ],
       "article": {
@@ -60,7 +60,7 @@
       "rules": [
         {
           "name": "php-upload-progress-multipart-probe.yml",
-          "url": "https://github.com/umbrasec-labs/umbrasec.dev/blob/master/tools/sigma-pack/rules/web/php-upload-progress-multipart-probe.yml"
+          "url": "/rules/php-upload-progress-multipart-probe"
         }
       ],
       "article": {
@@ -81,19 +81,19 @@
       "rules": [
         {
           "name": "nemesiis-path-confusion-request.yml",
-          "url": "https://github.com/umbrasec-labs/umbrasec.dev/blob/master/tools/sigma-pack/rules/web/nemesiis-path-confusion-request.yml"
+          "url": "/rules/nemesiis-path-confusion-request"
         },
         {
           "name": "iis-worker-spawns-shell-or-recon.yml",
-          "url": "https://github.com/umbrasec-labs/umbrasec.dev/blob/master/tools/sigma-pack/rules/windows/iis-worker-spawns-shell-or-recon.yml"
+          "url": "/rules/iis-worker-spawns-shell-or-recon"
         },
         {
           "name": "iis-worker-reads-winsxs-aspx.yml",
-          "url": "https://github.com/umbrasec-labs/umbrasec.dev/blob/master/tools/sigma-pack/rules/windows/iis-worker-reads-winsxs-aspx.yml"
+          "url": "/rules/iis-worker-reads-winsxs-aspx"
         },
         {
           "name": "iis-worker-vb-compile-first-seen.kql",
-          "url": "https://github.com/umbrasec-labs/umbrasec.dev/blob/master/tools/sigma-pack/queries/kql/iis-worker-vb-compile-first-seen.kql"
+          "url": "/rules/iis-worker-vb-compile-first-seen"
         }
       ],
       "article": {

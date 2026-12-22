@@ -12,6 +12,7 @@ module.exports = {
     "./*.html",
     "./guide/*.html",
     "./research/*.html",
+    "./rules/*.html",
     "./tools/*.html",
     "./tools/sigma-pack/*.html",
     "./assets/*.js",
