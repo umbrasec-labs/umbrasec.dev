@@ -8,13 +8,16 @@ description: >
     a behavioural guess. Observed in the August 2026 N-able N-central
     intrusions, where operators placed svchost.exe in a user's Documents
     directory on managed endpoints.
+    Limitation: this matches the exact file name only. A lookalike name such
+    as svch0st.exe does not match, and neither does malicious code that a
+    genuine svchost.exe loads as a service DLL.
 references:
     - https://attack.mitre.org/techniques/T1036/005/
     - https://www.n-able.com/blog/n-central-security-update-august-6-2026
     - https://umbrasec.dev/research/n-able-ncentral-msp-supply-chain.html
 author: UMBRASEC
 date: 2026-08-12
-modified: 2026-10-25
+modified: 2026-12-22
 tags:
     - attack.stealth
     - attack.t1036.005

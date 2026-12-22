@@ -120,7 +120,7 @@
   <!-- AUTO:rules START -->
   <url>
     <loc>https://umbrasec.dev/rules/kerberoasting-rc4-service-ticket</loc>
-    <lastmod>2026-10-25</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -130,7 +130,7 @@
   </url>
   <url>
     <loc>https://umbrasec.dev/rules/kerberoasting-honeypot-spn</loc>
-    <lastmod>2026-10-25</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -155,12 +155,12 @@
   </url>
   <url>
     <loc>https://umbrasec.dev/rules/litellm-proxy-spawns-shell</loc>
-    <lastmod>2026-10-25</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://umbrasec.dev/rules/litellm-mcp-test-endpoint</loc>
-    <lastmod>2026-06-13</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -170,7 +170,7 @@
   </url>
   <url>
     <loc>https://umbrasec.dev/rules/litellm-stealer-files-windows</loc>
-    <lastmod>2026-10-23</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -180,12 +180,12 @@
   </url>
   <url>
     <loc>https://umbrasec.dev/rules/masquerading-svchost-outside-system32</loc>
-    <lastmod>2026-10-25</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://umbrasec.dev/rules/cloudflared-tunnel-service-install</loc>
-    <lastmod>2026-08-12</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <priority>0.7</priority>
   </url>
   <url>

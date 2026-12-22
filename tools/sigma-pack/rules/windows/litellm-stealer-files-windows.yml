@@ -15,12 +15,16 @@ description: >
     directory is present (Git for Windows, MSYS2) it is written once
     exfiltration succeeds, so it is matched too. The sitecustomize.py
     second-stage loader only runs on Linux and macOS.
+    Limitation: the hook files are matched only in a folder named
+    site-packages. A copy unpacked anywhere else, for example with pip's
+    --target option, does not match on them.
 references:
     - https://docs.litellm.ai/blog/security-incident-oct-21-2026
     - https://www.wiz.io/blog/litellm-compromised-steals-credentials
     - https://www.stepsecurity.io/blog/litellm-1-107-0-compromised-pypi-backdoored-wheels-credential-stealer
 author: UMBRASEC
 date: 2026-10-23
+modified: 2026-12-22
 tags:
     - attack.initial-access
     - attack.t1195.002

@@ -4,6 +4,8 @@
 // Tuning: high-value app roles to flag by name include full_access_as_app
 // (Exchange), Mail.ReadWrite, and any *.ReadWrite.All. These should be rare,
 // deliberate, and reconciled against a change ticket.
+// Limitation: only the two activities below are read. An app role given to a group is
+// logged as "Add app role assignment to group" and returns nothing.
 AuditLogs
 | where OperationName in ("Add app role assignment to service principal",
                           "Add app role assignment grant to user")
