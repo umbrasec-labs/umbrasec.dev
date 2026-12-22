@@ -5,6 +5,8 @@
 // high-severity branch (tenant-wide grant). modifiedProperties newValue
 // arrives JSON-quoted, so the value is de-quoted below before comparison.
 // Validate modifiedProperties field names against your own tenant before alerting.
+// Limitation: only the scopes listed below are matched. Consent to another
+// sensitive scope, such as Files.Read.All or Contacts.Read, returns nothing.
 AuditLogs
 | where OperationName == "Consent to application"
 | where Result == "success"

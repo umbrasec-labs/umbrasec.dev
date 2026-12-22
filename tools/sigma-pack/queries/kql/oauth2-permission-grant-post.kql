@@ -4,6 +4,8 @@
 // Tuning: your own admins legitimately create grants during app onboarding.
 // Scope this to actors outside your identity/app-admin roles, or correlate
 // the source IP against known administrative networks.
+// Limitation: this reads new grants only. A PATCH that adds scopes to an existing
+// grant, which Graph answers with 204, returns nothing.
 MicrosoftGraphActivityLogs
 | where RequestMethod == "POST"
 | where RequestUri has "oauth2PermissionGrants"

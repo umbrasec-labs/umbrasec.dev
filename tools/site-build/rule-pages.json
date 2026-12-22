@@ -300,13 +300,18 @@
   "app-credential-added": {
     "catches/playbook-en-dash-spelling": "The other spelling of the dash",
     "catches/update-service-principal-activity": "The \"Update service principal\" activity",
-    "near-miss/update-application-without-key": "An application update with no key"
+    "near-miss/update-application-without-key": "An application update with no key",
+    "blind-spot/no-key-description": {
+      "label": "A change with no KeyDescription",
+      "text": "The query reads the KeyDescription property and nothing else, so a change logged without it returns nothing."
+    }
   },
   "app-role-assignment": {
     "catches/role-assignment-grant-to-user": {
       "label": "Role assigned to a user",
       "text": "An app role given to a user. These should be rare, deliberate, and reconciled against a change ticket."
-    }
+    },
+    "blind-spot/role-given-to-group": "An app role given to a group"
   },
   "archiver-admin-share-collection": {
     "catches/winrar-users-folder-from-c-share": "WinRAR on the Users folder over C$",
@@ -334,7 +339,12 @@
       "text": "The service has another name, but its path still points at cloudflared."
     },
     "false-positive/msp-remote-support": "A service provider's remote support",
-    "near-miss/security-log-4697": "The same install in the Security log (4697)"
+    "near-miss/security-log-4697": "The same install in the Security log (4697)",
+    "blind-spot/no-service-created": "A tunnel that runs without a service",
+    "blind-spot/renamed-service-and-path": {
+      "label": "A renamed service and binary",
+      "text": "A service with cloudflared in neither its name nor its path does not match."
+    }
   },
   "defender-tamper-systemsettingsadminflows": {
     "catches/run-from-shell": {
@@ -407,13 +417,15 @@
       "label": "The placeholder name, before you change it",
       "text": "The rule ships with a placeholder name. Put your own decoy's sAMAccountName there."
     },
-    "near-miss/other-service": "A ticket for any other service"
+    "near-miss/other-service": "A ticket for any other service",
+    "blind-spot/decoy-not-touched": "An attacker who never touches the decoy"
   },
   "kerberoasting-rc4-service-ticket": {
     "false-positive/non-windows-client": "A non-Windows client",
     "false-positive/rc4-only-account": "An RC4-only account",
     "near-miss/aes-ticket": "An AES ticket",
-    "near-miss/krbtgt": "A krbtgt ticket"
+    "near-miss/krbtgt": "A krbtgt ticket",
+    "blind-spot/aes-tickets": "A roast that asks for AES tickets"
   },
   "kerberoasting-spn-fanout": {
     "catches/fifteen-spns-in-150s": {
@@ -446,7 +458,11 @@
       "text": "The method matches in any letter case."
     },
     "near-miss/get-request": "A GET request",
-    "near-miss/other-mcp-rest-path": "Other MCP REST paths"
+    "near-miss/other-mcp-rest-path": "Other MCP REST paths",
+    "blind-spot/log-without-method-or-path": {
+      "label": "A log without the method or the path",
+      "text": "The rule needs a log that records both. A request logged with only one of them does not match."
+    }
   },
   "litellm-proxy-spawns-shell": {
     "catches/versioned-interpreter-parent": "A parent like python3.11",
@@ -463,6 +479,10 @@
     "near-miss/python-spawns-ls": {
       "label": "Python spawns ls",
       "text": "ls is not in the rule's list of child processes."
+    },
+    "blind-spot/unlisted-child": {
+      "label": "A program that is not listed",
+      "text": "A command that starts another program, such as perl, a second python or a renamed copy of a listed tool, does not match."
     }
   },
   "litellm-stealer-exfil": {
@@ -478,7 +498,11 @@
       "label": "litellm.dev inside a longer domain",
       "text": "litellm.dev followed by more labels is a different domain; no host selection matches it."
     },
-    "near-miss/litellm-dev-as-a-label-prefix-in-uri": "litellm.dev inside a longer domain in the URL"
+    "near-miss/litellm-dev-as-a-label-prefix-in-uri": "litellm.dev inside a longer domain in the URL",
+    "blind-spot/second-stage-domain": {
+      "label": "The second-stage domain",
+      "text": "The second stage read its domain from a GitHub repo that is now gone. It only ever held test values, so there is no domain to match."
+    }
   },
   "litellm-stealer-files-linux": {
     "catches/hook-in-package-root": {
@@ -500,7 +524,11 @@
     },
     "catches/compiled-pyc": "The compiled .pyc",
     "catches/tmp-run-once-marker": "The run-once marker in tmp",
-    "near-miss/cookiecutter-package": "The cookiecutter package"
+    "near-miss/cookiecutter-package": "The cookiecutter package",
+    "blind-spot/other-folder": {
+      "label": "A copy outside site-packages",
+      "text": "The hook files are matched only in a folder named site-packages. A copy unpacked anywhere else, for example with pip's --target option, is missed."
+    }
   },
   "masquerading-svchost-outside-system32": {
     "catches/documents-directory": {
@@ -508,7 +536,12 @@
       "text": "Operators placed svchost.exe in a user's Documents directory."
     },
     "near-miss/system32": "The real one in System32",
-    "undocumented/nt-device-path": "The path logged as an NT device path"
+    "undocumented/nt-device-path": "The path logged as an NT device path",
+    "blind-spot/lookalike-name": "A lookalike file name",
+    "blind-spot/service-dll": {
+      "label": "Malicious code inside a genuine svchost.exe",
+      "text": "A genuine svchost.exe can load malicious code as a service DLL, and its own path still looks right."
+    }
   },
   "metabase-egress-inversion": {
     "catches/bulk-download-by-outside-client": "A bulk download by an outside client",
@@ -561,11 +594,16 @@
   },
   "oauth-consent-sensitive-scopes": {
     "catches/admin-consent-branch": "Consent given by an admin",
-    "near-miss/basic-sign-in-scope": "A basic sign-in scope"
+    "near-miss/basic-sign-in-scope": "A basic sign-in scope",
+    "blind-spot/unlisted-scope": {
+      "label": "A scope that is not on the list",
+      "text": "Consent to another sensitive scope, such as Files.Read.All or Contacts.Read, returns nothing."
+    }
   },
   "oauth2-permission-grant-post": {
     "catches/graph-post-creates-grant": "A Graph POST that creates a grant",
-    "near-miss/read-only-request": "A read-only request"
+    "near-miss/read-only-request": "A read-only request",
+    "blind-spot/scopes-added-to-existing-grant": "Scopes added to an existing grant"
   },
   "php-upload-progress-multipart-probe": {
     "catches/amazon-guidance-form-upload": "The form upload in Amazon's guidance",
