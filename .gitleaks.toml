@@ -21,6 +21,7 @@ regexes = [
   '''@users\.noreply\.github\.com$''',
   '''@(example|domain)\.(com|org|net)$''',
   '''@n-able\.com$''',
+  '''\.(test|example|invalid)$''',  # reserved endings (RFC 2606), used in sample events
 ]
 
 # Published malware indicators quoted verbatim so analysts can hunt for them.

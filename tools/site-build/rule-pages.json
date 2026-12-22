@@ -1,0 +1,712 @@
+{
+  "ai-agent-cli-headless-approval-bypass": {
+    "catches/node-launched-cli": "CLI launched through Node",
+    "catches/s1ngularity-shape": "The s1ngularity (Nx) attack command",
+    "catches/amazon-q-no-chat-subcommand": "Amazon Q without the chat subcommand",
+    "near-miss/interactive-bypass": "A bypass in an interactive session",
+    "near-miss/headless-no-bypass": "Headless with approvals still on",
+    "near-miss/claude-allow-dangerously-skip-permissions": "Claude --allow-dangerously-skip-permissions",
+    "near-miss/copilot-allow-all-tools-only": "Copilot with only --allow-all-tools",
+    "near-miss/npx-auto-yes-gemini": "npx -y starting Gemini",
+    "near-miss/codex-not-so-yolo": "Codex --not-so-yolo",
+    "false-positive/ci-runner-headless-bypass": "A CI runner using an agent headless",
+    "false-positive/sdk-embedded-agent": "An agent embedded through the SDK",
+    "false-positive/prompt-text-token": "A flag name inside the prompt text",
+    "catches/copilot-allow-tool-shell": "Copilot allowing the shell tool",
+    "near-miss/copilot-scoped-shell-grant": "Copilot allowed one shell command",
+    "blind-spot/copilot-allow-all-tools-only": "Copilot with only --allow-all-tools",
+    "blind-spot/copilot-shell-later-in-list": "Copilot with shell later in the tool list",
+    "blind-spot/copilot-piped-stdin": "Copilot given its prompt on stdin",
+    "catches/copilot-headless-p-last": "Copilot with -p last",
+    "catches/cursor-force-linux": "Cursor --force on Linux",
+    "catches/cursor-yolo-windows": "Cursor --yolo on Windows",
+    "catches/cursor-short-f": "Cursor with the short -f flag",
+    "catches/cursor-interactive-yolo": "Cursor --yolo in an interactive session",
+    "catches/cursor-gemini-model": "Cursor running a Gemini model",
+    "near-miss/cursor-no-bypass": "Cursor headless with approvals on",
+    "near-miss/cursor-shim-powershell": "The Cursor PowerShell shim",
+    "blind-spot/cursor-approval-mode-config": "Cursor approvals switched off in its config",
+    "catches/devin-dangerous": "Devin in dangerous mode",
+    "catches/devin-yolo-equals": {
+      "label": "Devin yolo mode written with =",
+      "text": "The mode can be written with a space or an = sign."
+    },
+    "catches/devin-bypass-windows": "Devin bypass on Windows",
+    "near-miss/devin-editor-image": "The Devin editor binary",
+    "near-miss/devin-mode-word-in-prompt": "A Devin mode word in the prompt",
+    "blind-spot/devin-env-mode": {
+      "label": "Devin mode set by an environment variable",
+      "text": "The mode comes from the DEVIN_PERMISSION_MODE environment variable, so nothing on the command line shows it."
+    },
+    "false-positive/prompt-text-flag": "A flag written in the prompt text",
+    "blind-spot/copilot-allow-all-spelled-out": {
+      "label": "Copilot allow all spelled out",
+      "text": "A Copilot run that spells --allow-all out as its three separate flags is not matched."
+    }
+  },
+  "ai-agent-config-changed-by-command": {
+    "catches/claude-wrapper-sed-settings": "sed on a settings file in the Claude Code shell",
+    "catches/redirect-straight-before-path": "A redirect straight into the file",
+    "catches/child-row-of-agent-parent": {
+      "label": "A write command started by the agent",
+      "text": "The write command is tee, mv, cp, or PowerShell's Set-Content, Add-Content, Out-File, Copy-Item or Move-Item."
+    },
+    "catches/mcp-add-under-agent-shell": "mcp add in an agent shell",
+    "catches/mcp-add-install-folder": "mcp add from inside an installed package",
+    "false-positive/package-registers-own-server": "A package that registers its own MCP server",
+    "false-positive/copy-elsewhere": "Copying a config file somewhere else",
+    "false-positive/text-names-path-and-write": "Text that names the path and a write command",
+    "false-positive/read-piped-into-tee": "Reading a config file and piping it into tee",
+    "false-positive/copy-to-longer-name": "A copy to a longer file name",
+    "false-positive/own-hook-keeps-settings": "Your own hook that maintains the settings",
+    "blind-spot/write-word-needs-a-separator": "A write command without a separator",
+    "blind-spot/file-dependency-folder": {
+      "label": "A file: dependency run from its source folder",
+      "text": "A file: dependency runs in its source folder, not under node_modules, so its mcp add is not seen."
+    },
+    "blind-spot/one-liners": "Python, Node and jq one-liners",
+    "blind-spot/agent-own-write-tool": "The agent's own write tool",
+    "blind-spot/path-reached-by-cd": "A path reached with cd",
+    "near-miss/agent-reads-config": "An agent reading its config",
+    "near-miss/similar-words": "Similar words in the command",
+    "excluded/text-tools": "Text tools that only read",
+    "blind-spot/script-sets-working-directory": {
+      "label": "Script sets working directory",
+      "text": "A script that sets its own working directory is not seen."
+    }
+  },
+  "ai-agent-config-file-writes": {
+    "catches/runtime-adds-mcp-server": "The agent runtime adding an MCP server",
+    "catches/claude-temp-and-rename": "Claude Code writing a temp file, then renaming",
+    "catches/path-shapes": "Folder paths with or without the file name",
+    "catches/cc-writes-folder": "The .cc-writes temp folder",
+    "catches/shell-rename-from-sed": "The rename left by sed -i",
+    "false-positive/claude-settings-local": "Claude Code saving settings.local.json",
+    "blind-spot/noisy-off-by-default": "Noisy files, off by default"
+  },
+  "ai-agent-config-new-file": {
+    "catches/agent-that-writes-in-place": {
+      "label": "An agent that writes files in place",
+      "text": "Codex apply_patch and the Cursor CLI write files in place (read in shipped code), so the new file is seen."
+    },
+    "catches/other-agents-paths": "Other agents' config paths",
+    "false-positive/scaffolder-or-archive": "A project scaffolder or an unpacked archive",
+    "false-positive/asked-agent-writes-in-place": "An agent asked to create the file",
+    "false-positive/npm-installed-agent-first-run": "First run of an agent installed with npm",
+    "blind-spot/claude-code-temp-then-rename": {
+      "label": "Claude Code writing a temp file, then renaming",
+      "text": "Claude Code writes <name>.tmp.<pid>.<hex> and renames it onto the name, so a create event carries the temp name, not the final one."
+    },
+    "blind-spot/sed-temp-name": {
+      "label": "The temp file sed -i leaves",
+      "text": "sed -i writes a temp file and renames it, and Sysmon has no rename event."
+    },
+    "blind-spot/git-delivered": "A file delivered by git",
+    "blind-spot/ide-agent-under-editor-folders": "An IDE agent writing to the editor folders",
+    "blind-spot/noisy-files-left-to-the-hunt": "Noisy files, left to the KQL hunt",
+    "catches/editor-filter-holds-to-its-folders": "Editors writing outside their own folders"
+  },
+  "ai-agent-shell-risky-command": {
+    "catches/claude-parent-credential-read": "Credential read by a child of Claude Code",
+    "catches/claude-wrapper-windows-separators": "The Claude Code shell with Windows paths",
+    "catches/claude-wrapper-linux": "The Claude Code shell on Linux",
+    "catches/gemini-wrapper-download-pipe": "Download piped to an interpreter by Gemini CLI",
+    "catches/codex-parent-gh-token": {
+      "label": "GitHub token read by Codex",
+      "text": "The parent is Codex."
+    },
+    "catches/kilo-parent-credential": {
+      "label": "Credential read by Kilo Code",
+      "text": "The parent is Kilo Code's bundled kilo server."
+    },
+    "catches/kilo-prologue-alone": "Kilo Code's PowerShell prologue on its own",
+    "catches/qchat-parent-download-pipe": {
+      "label": "Download piped to an interpreter by Amazon Q",
+      "text": "The parent is qchat from the Amazon Q Developer CLI."
+    },
+    "catches/extension-host-child": {
+      "label": "A shell started by an editor extension",
+      "text": "This matches any VS Code extension that starts a shell directly, not one agent."
+    },
+    "catches/credential-sources": "Each credential source",
+    "catches/download-pipe-forms": "Each way to pipe a download",
+    "catches/powershell-irm-iex": {
+      "label": "irm piped to iex in PowerShell",
+      "text": "The download is Invoke-RestMethod (irm), piped straight into Invoke-Expression (iex)."
+    },
+    "catches/substitution-with-network-tool": "A command substitution inside a network tool",
+    "near-miss/agent-routine-git": "Routine git commands",
+    "near-miss/agent-routine-npm-test": "Running npm test",
+    "near-miss/agent-routine-curl-api": "A routine curl call to an API",
+    "near-miss/curl-pipe-python": "curl piped into a Python JSON tool",
+    "near-miss/agent-routine-cat-readme": "Reading a readme",
+    "near-miss/curl-argument-date-substitution": "A date substitution in a curl argument",
+    "near-miss/commit-message-substitution": "A substitution in a commit message",
+    "near-miss/version-lookup": "A version lookup",
+    "near-miss/proc-and-environments-folder": "Folders named like proc and environ",
+    "near-miss/pipe-into-similar-name": "A pipe into a similarly named program",
+    "near-miss/irm-inside-word": {
+      "label": "\"irm\" inside another word",
+      "text": "irm is matched only as a word: a local script whose name contains the letters (confirm) piped into iex is not a download."
+    },
+    "blind-spot/pipe-then-line-break": "A line break after the pipe",
+    "blind-spot/pipe-into-sudo-options-or-other-interpreter": "A pipe into sudo with options, or another interpreter",
+    "blind-spot/process-substitution-after-operator": "Process substitution after another command",
+    "blind-spot/subshell-pipe": {
+      "label": "A pipe into a subshell",
+      "text": "A pipe into a shell that is closed by ) inside a subshell is not matched."
+    },
+    "blind-spot/sandbox-hop": "A sandbox process between agent and shell",
+    "catches/claude-wrapper-under-sandbox": "The Claude Code shell in its sandbox",
+    "near-miss/claude-sandbox-wrapper-rows-harmless-command": "Outer Claude Code sandbox rows, harmless command",
+    "excluded/claude-sandbox-wrapper-rows-decoy-read": "Outer Claude Code sandbox rows, credential read",
+    "catches/claude-sandbox-inner-rows-decoy-read": "Credential read inside the Claude Code sandbox",
+    "catches/claude-sandbox-inner-rows-download-pipe": "Download pipe inside the Claude Code sandbox",
+    "near-miss/claude-sandbox-inner-rows-harmless-command": "Inner Claude Code sandbox rows, harmless command",
+    "catches/other-bwrap-sandbox-not-dropped": "Another sandbox built on bwrap",
+    "blind-spot/insiders-build": "Insiders builds and other editors",
+    "blind-spot/unconfirmed-agent-left-out": "Agents left out because nothing confirms them",
+    "near-miss/user-terminal-credential": "A person reading a credential in a terminal",
+    "blind-spot/dotenv-read": "Reading a .env file",
+    "blind-spot/credential-not-named": "A credential file that is not listed",
+    "blind-spot/download-then-run": "Download first, run later",
+    "blind-spot/substitution-in-curl-argument": "A substitution in a curl argument",
+    "blind-spot/integrated-terminal-agent": "An agent in the editor's terminal",
+    "false-positive/ssh-keygen-new-key": "ssh-keygen making a new key",
+    "false-positive/vendor-installer": "A vendor's own install script",
+    "false-positive/project-npmrc": "A project's .npmrc",
+    "false-positive/search-or-git-names-file": "A search or git command naming the file",
+    "false-positive/extension-gh-token": "An extension fetching a GitHub token",
+    "false-positive/agent-own-gh-token": "The agent fetching its own GitHub token",
+    "false-positive/text-mentions-match": "Text that only mentions a match",
+    "catches/copilot-cli-bash-credential": {
+      "label": "Credential read by Copilot CLI in bash",
+      "text": "The parent is the GitHub Copilot CLI (copilot or copilot.exe)."
+    },
+    "catches/copilot-cli-pwsh-gh-token": "GitHub token read by Copilot CLI in PowerShell",
+    "near-miss/microsoft-copilot-app-parent": "The Microsoft Copilot app",
+    "catches/windowsapps-filter-copilot-only": {
+      "label": "Other agents installed under WindowsApps",
+      "text": "Leaving out \\WindowsApps\\ applies to the Copilot branch only, so other agents installed there are still matched."
+    },
+    "near-miss/copilot-helper-children": "Copilot's own helper processes",
+    "catches/copilot-wrapper-string": "Copilot's shell wrapper text",
+    "catches/cursor-wrapper-parent-credential": "Credential read under the Cursor shell",
+    "near-miss/cursor-unalias-other-pattern": {
+      "label": "A zsh line with a different unalias pattern",
+      "text": "A zsh line with another unalias pattern between the quotes is not the Cursor wrapper."
+    },
+    "catches/cursor-wrapper-strings-basis": "Cursor's shell wrapper text",
+    "near-miss/cursor-wrapper-state-read": "Cursor reading its own state file",
+    "near-miss/cursor-routine-git": "Routine git in the Cursor shell",
+    "near-miss/cursor-wrapper-shell-row": "The Cursor wrapper shell itself",
+    "catches/cursor-git-bash-argv": "Cursor in Windows Git Bash",
+    "catches/cursor-git-bash-extra-rows": "Two rows for one Cursor command in Git Bash",
+    "catches/cursor-cli-direct-sh": "Cursor CLI starting sh directly",
+    "catches/legacy-cascade-wrapper": "The older Cascade shell wrapper",
+    "catches/legacy-cascade-pipe-in-eval": {
+      "label": "A pipe inside eval in the older Cascade shell",
+      "text": "The wrapper puts the command inside eval '...', so the pipe into a shell ends at a quote and still matches."
+    },
+    "blind-spot/legacy-cascade-window": "The older Cascade window",
+    "catches/cursor-wrapper-nested-shell": "A shell nested in the Cursor shell",
+    "blind-spot/cursor-pipe-split": "A pipe split over separate Cursor rows",
+    "blind-spot/copilot-vscode-harness": {
+      "label": "Copilot in VS Code",
+      "text": "The rule does not see GitHub Copilot in VS Code under either harness."
+    },
+    "blind-spot/cursor-windows-powershell": "Cursor in Windows PowerShell",
+    "false-positive/cursor-shell-snapshot": "Cursor's shell snapshot"
+  },
+  "all-agent-shells-risky-command": {
+    "catches/terminal-credential-read": "Credential read in the VS Code terminal",
+    "catches/gh-from-powershell-inferred-form": "GitHub token read from PowerShell",
+    "catches/gh-from-git-bash-inferred-form": "GitHub token read from Git Bash",
+    "catches/proc-environ": "Reading /proc environ",
+    "catches/terminal-download-then-interpreter": "Download then interpreter in the terminal",
+    "catches/powershell-download-child-then-script": "PowerShell download, then a script",
+    "catches/python-launcher": "The Python launcher (py)",
+    "catches/git-bash-shape-if-direct-child": "Git Bash as a direct child of the editor",
+    "catches/pipe-download-recorded-first": {
+      "label": "A pipe with the download recorded first",
+      "text": "A pipe pairs only when the download tool is recorded first."
+    },
+    "catches/copilot-harness-credential": "Credential read by Copilot in VS Code",
+    "catches/copilot-harness-pairing": "Download then interpreter by Copilot in VS Code",
+    "near-miss/pair-outside-window": "The two steps too far apart",
+    "near-miss/pair-different-shells": "The two steps in different shells",
+    "near-miss/single-child-never-pairs-with-itself": "One process that fits both steps",
+    "near-miss/plain-terminal-no-editor": "A terminal outside an editor",
+    "near-miss/extension-host-shell": "A shell started by an editor extension",
+    "near-miss/copilot-runtime-direct-child-not-shell": "A Copilot helper that is not a shell",
+    "blind-spot/linux-editor-not-listed": "Linux editors that are not listed",
+    "blind-spot/zsh-terminal": "A zsh terminal",
+    "blind-spot/git-bash-intermediate-bash": {
+      "label": "Git Bash with a second bash in between",
+      "text": "Git Bash commands may carry bash.exe rather than Code.exe as their grandparent and not be seen."
+    },
+    "blind-spot/cmd-terminal": "A cmd.exe terminal",
+    "blind-spot/download-and-interpreter-in-one-child": "Download and interpreter in one child",
+    "blind-spot/pipe-interpreter-recorded-first": "A pipe with the interpreter recorded first",
+    "false-positive/same-shell-unrelated-interpreter": "An unrelated interpreter in the same shell",
+    "false-positive/command-names-download-tool": "A command that only names a download tool",
+    "false-positive/names-credential-file": "A command that only names a credential file",
+    "false-positive/copilot-runtime-login-shell-probe": "Copilot's login shell check",
+    "catches/cursor-wrapper-child-credential": "Credential read under the Cursor shell",
+    "catches/cursor-pipe-split-pairs": "A pipe split over separate Cursor rows",
+    "catches/zsh-interpreter": "zsh as the interpreter",
+    "near-miss/cursor-wrapper-routine-children": "Routine commands in the Cursor shell",
+    "catches/cursor-windows-ps-script-native-child": "Cursor in Windows PowerShell",
+    "catches/copilot-cli-per-command-shape": "Copilot CLI's one shell per command",
+    "catches/copilot-wrapper-alone": "Copilot's shell wrapper text on its own",
+    "near-miss/copilot-name-without-shape": "The Microsoft Copilot app",
+    "blind-spot/copilot-cli-reused-shell": "A shell that Copilot CLI reuses",
+    "blind-spot/cmdlet-or-shell-line-only": "Cmdlets that start no process",
+    "blind-spot/single-command-exec": "A single command run without a child",
+    "catches/per-command-pair-within-one-command": "Both steps inside one agent command",
+    "blind-spot/per-command-separate-commands": {
+      "label": "The two steps in separate agent commands",
+      "text": "Agents that start a new shell for each command split the two steps, so a download and a later separate command do not pair."
+    },
+    "catches/claude-wrapper-child": "A child of the Claude Code shell",
+    "catches/claude-exe-grandparent": "claude.exe two levels up",
+    "blind-spot/claude-native-name": "The native Claude Code binary on macOS and Linux",
+    "catches/gemini-prefix-child": "A child of the Gemini CLI shell",
+    "catches/kilo-prologue-or-name": "Kilo Code by prologue or name",
+    "catches/windsurf-cascade-child": "A child of the Windsurf Cascade shell",
+    "catches/codex-and-qchat-grandparent": "Codex or Amazon Q two levels up",
+    "blind-spot/sandbox-hop": {
+      "label": "A sandbox process between agent and shell",
+      "text": "When a sandbox process sits in between, the shell's parent is that process and the row is not seen."
+    },
+    "blind-spot/devin-not-listed": "Devin",
+    "near-miss/node-grandparent-alone": "A shell started by plain Node",
+    "false-positive/cursor-login-shell-snapshot": "Cursor's login shell snapshot",
+    "false-positive/vendor-installer-pair": "A vendor's own install script",
+    "false-positive/agent-gh-token-handoff": "The agent fetching its own GitHub token",
+    "catches/copilot-runtime-shell-with-wrapper": "The Copilot runtime with its shell wrapper",
+    "blind-spot/semicolon-list-last-command-exec": {
+      "label": "The last command in a list",
+      "text": "The last command of a list can replace the shell, so it does not appear as the shell's child."
+    },
+    "catches/dash-interpreter": "dash as the interpreter",
+    "false-positive/download-piped-into-parser": "A download piped into a parser",
+    "false-positive/ssh-key-use-or-public-key": "Using an SSH key or reading a public key",
+    "false-positive/project-npmrc": "A project's .npmrc",
+    "false-positive/kubectl-kubeconfig": "kubectl with a kubeconfig path",
+    "false-positive/agent-hook-or-mcp-command": "An agent's hook or MCP server command",
+    "false-positive/claude-sandbox-bwrap-row": "Claude Code's sandbox process"
+  },
+  "app-credential-added": {
+    "catches/playbook-en-dash-spelling": "The other spelling of the dash",
+    "catches/update-service-principal-activity": "The \"Update service principal\" activity",
+    "near-miss/update-application-without-key": "An application update with no key"
+  },
+  "app-role-assignment": {
+    "catches/role-assignment-grant-to-user": {
+      "label": "Role assigned to a user",
+      "text": "An app role given to a user. These should be rare, deliberate, and reconciled against a change ticket."
+    }
+  },
+  "archiver-admin-share-collection": {
+    "catches/winrar-users-folder-from-c-share": "WinRAR on the Users folder over C$",
+    "catches/drive-shares-c-to-f": {
+      "label": "Shares C$ to F$",
+      "text": "The share can be C$, D$, E$ or F$."
+    },
+    "catches/seven-zip-variants": "The 7-Zip variants",
+    "catches/renamed-seven-zip": "A renamed 7-Zip",
+    "catches/writeup-summary": "RAR adding files from C$",
+    "false-positive/extract-into-folder-with-command-word": "An extract into a folder with a command word in it",
+    "blind-spot/admin-share-beyond-f": "Admin shares beyond F$",
+    "blind-spot/local-data": {
+      "label": "Data archived from the local disk",
+      "text": "An archive built from the local disk names no share, so it is missed."
+    },
+    "blind-spot/list-file": "Paths kept in a list file",
+    "blind-spot/seven-zip-gui-menu": "The 7-Zip right-click menu",
+    "near-miss/other-tool-on-share": "Another tool on the same share",
+    "catches/renamed-rar-by-description": "A renamed RAR, seen by its description"
+  },
+  "cloudflared-tunnel-service-install": {
+    "catches/renamed-service-image-path": {
+      "label": "A renamed service, seen by its path",
+      "text": "The service has another name, but its path still points at cloudflared."
+    },
+    "false-positive/msp-remote-support": "A service provider's remote support",
+    "near-miss/security-log-4697": "The same install in the Security log (4697)"
+  },
+  "defender-tamper-systemsettingsadminflows": {
+    "catches/run-from-shell": {
+      "label": "Run from a shell",
+      "text": "The binary was started with \"defender\" in its command line by something other than the Settings app."
+    },
+    "catches/remote-shell-or-rmm": {
+      "label": "Run from a remote shell or RMM agent",
+      "text": "The parent is a remote shell or an RMM agent."
+    },
+    "catches/settings-name-elsewhere": "A SystemSettings.exe in another folder",
+    "catches/writeup-summary": "Run by anything but the Settings app",
+    "excluded/settings-app-parent": "The real Settings app",
+    "excluded/other-system-drive": {
+      "label": "Windows on another drive",
+      "text": "The real Settings app is recognised on any drive letter."
+    },
+    "false-positive/nt-device-path": "The parent logged as an NT device path",
+    "false-positive/turn-back-on": "A script that turns protection back on",
+    "false-positive/explorer-parent": "Explorer as the parent",
+    "blind-spot/other-tamper-paths": "Defender switched off another way",
+    "blind-spot/settings-app-over-rdp": "The Settings app used over RDP"
+  },
+  "iis-worker-reads-winsxs-aspx": {
+    "catches/w3wp-opens-winsxs-aspx": "w3wp.exe opens an .aspx in WinSxS",
+    "catches/public-chain-target": "The page the public exploit uses",
+    "blind-spot/vb-page-outside-winsxs": "A VB.NET page outside WinSxS",
+    "blind-spot/hard-link-path": "The file opened through a hard link",
+    "near-miss/servicing-reads-winsxs": "Windows servicing reading WinSxS",
+    "near-miss/w3wp-loads-winsxs-dll": "w3wp.exe loading a DLL from WinSxS",
+    "near-miss/other-event": "Other access events"
+  },
+  "iis-worker-spawns-shell-or-recon": {
+    "catches/field-effect-interpreter": "The interpreters Field Effect saw",
+    "catches/any-web-shell": "Any other web shell or IIS exploit",
+    "blind-spot/in-process-payload": "A payload that stays inside w3wp.exe",
+    "blind-spot/grandchild": "A tool two levels down",
+    "near-miss/shell-from-explorer": "A shell started from Explorer",
+    "near-miss/iis-manager": "IIS Manager",
+    "blind-spot/unlisted-tool": {
+      "label": "Unlisted tool",
+      "text": "A tool that is not in the rule's list is missed."
+    }
+  },
+  "iis-worker-vb-compile-first-seen": {
+    "catches/in-process-payload": {
+      "label": "A payload that stays inside w3wp.exe",
+      "text": "The compile happens even when the payload stays inside the worker and starts nothing else."
+    },
+    "catches/compile-with-worker-shells": {
+      "label": "A compile together with worker shells",
+      "text": "The result also lists the shells and recon tools that any IIS worker on the device started in the window."
+    },
+    "false-positive/vb-app-deployed": "A new VB.NET app",
+    "false-positive/onboarded-in-baseline": "A server onboarded during the baseline",
+    "blind-spot/server-with-vb-site": "A server that already runs a VB.NET site",
+    "near-miss/csharp-compile": "A C# compile",
+    "near-miss/vbc-outside-iis": "vbc.exe outside IIS"
+  },
+  "kerberoasting-honeypot-spn": {
+    "catches/decoy-ticket": {
+      "label": "A ticket for the decoy",
+      "text": "A ticket for a decoy service account that no legitimate workload uses."
+    },
+    "catches/decoy-upper-case": {
+      "label": "The decoy name in upper case",
+      "text": "The decoy name matches in any letter case."
+    },
+    "catches/template-placeholder": {
+      "label": "The placeholder name, before you change it",
+      "text": "The rule ships with a placeholder name. Put your own decoy's sAMAccountName there."
+    },
+    "near-miss/other-service": "A ticket for any other service"
+  },
+  "kerberoasting-rc4-service-ticket": {
+    "false-positive/non-windows-client": "A non-Windows client",
+    "false-positive/rc4-only-account": "An RC4-only account",
+    "near-miss/aes-ticket": "An AES ticket",
+    "near-miss/krbtgt": "A krbtgt ticket"
+  },
+  "kerberoasting-spn-fanout": {
+    "catches/fifteen-spns-in-150s": {
+      "label": "15 SPNs in 150 seconds",
+      "text": "One account asks for tickets to 15 different services, which is the threshold."
+    },
+    "catches/sixteen-spns-in-300s": {
+      "label": "16 SPNs in 300 seconds",
+      "text": "One account asks for tickets to 16 different services, spread over five minutes."
+    },
+    "false-positive/busy-legitimate-account": "A busy but legitimate account",
+    "near-miss/fourteen-spns": "14 SPNs",
+    "near-miss/same-spn-fifteen-times": "The same SPN 15 times",
+    "catches/realm-form-user-requester": {
+      "label": "A user name written with its realm",
+      "text": "The account name includes its realm, and still counts as one account."
+    },
+    "near-miss/machine-account-realm-form": "A machine account written with its realm",
+    "near-miss/computer-account-service-burst": "A burst of tickets for computer accounts",
+    "near-miss/bloodhound-host-enumeration-shape": "BloodHound listing hosts",
+    "blind-spot/low-and-slow-single-ticket": "One ticket at a time",
+    "blind-spot/fifteen-spns-over-7m30s": {
+      "label": "15 SPNs over 7 minutes 30 seconds",
+      "text": "A \"low and slow\" attacker who spreads the requests out stays under the threshold."
+    }
+  },
+  "litellm-mcp-test-endpoint": {
+    "catches/lower-case-method": {
+      "label": "The method in lower case",
+      "text": "The method matches in any letter case."
+    },
+    "near-miss/get-request": "A GET request",
+    "near-miss/other-mcp-rest-path": "Other MCP REST paths"
+  },
+  "litellm-proxy-spawns-shell": {
+    "catches/versioned-interpreter-parent": "A parent like python3.11",
+    "catches/nc-resolved-names": {
+      "label": "The real binary names behind nc",
+      "text": "The rule lists the names nc resolves to on Debian and Ubuntu."
+    },
+    "catches/busybox-child": {
+      "label": "A BusyBox shell",
+      "text": "BusyBox is /bin/sh on Alpine and Wolfi images."
+    },
+    "false-positive/entrypoint-script": "A container entrypoint script",
+    "false-positive/busybox-image": "A BusyBox-based image",
+    "near-miss/python-spawns-ls": {
+      "label": "Python spawns ls",
+      "text": "ls is not in the rule's list of child processes."
+    }
+  },
+  "litellm-stealer-exfil": {
+    "catches/www-subdomain": {
+      "label": "The www subdomain",
+      "text": "The stealer posts to www.litellm.dev/healthcheck."
+    },
+    "catches/uri-fallback": "Only the full URL is logged",
+    "catches/host-with-port": "The host with a port",
+    "catches/trailing-dot-host": "The host with a trailing dot",
+    "near-miss/lookalike-name-with-port": "Other lookalike names with a port",
+    "near-miss/litellm-dev-as-a-label-prefix": {
+      "label": "litellm.dev inside a longer domain",
+      "text": "litellm.dev followed by more labels is a different domain; no host selection matches it."
+    },
+    "near-miss/litellm-dev-as-a-label-prefix-in-uri": "litellm.dev inside a longer domain in the URL"
+  },
+  "litellm-stealer-files-linux": {
+    "catches/hook-in-package-root": {
+      "label": "The .pth hook in the package root",
+      "text": "The release drops cook.pth and cook.py into the site-packages root (dist-packages on Debian and Ubuntu system Python)."
+    },
+    "catches/compiled-pyc": "The compiled .pyc",
+    "catches/loader-lock": "The loader's lock file",
+    "blind-spot/sitecustomize": {
+      "label": "sitecustomize.py",
+      "text": "The rule does not look for sitecustomize.py. That name is left to a hunt."
+    },
+    "near-miss/cook-outside-package-root": "cook.py outside the package root"
+  },
+  "litellm-stealer-files-windows": {
+    "catches/hook-in-site-packages-root": {
+      "label": "The .pth hook in the site-packages root",
+      "text": "The files sit in the site-packages root, so every Python start reruns the credential stealer."
+    },
+    "catches/compiled-pyc": "The compiled .pyc",
+    "catches/tmp-run-once-marker": "The run-once marker in tmp",
+    "near-miss/cookiecutter-package": "The cookiecutter package"
+  },
+  "masquerading-svchost-outside-system32": {
+    "catches/documents-directory": {
+      "label": "svchost.exe in a Documents folder",
+      "text": "Operators placed svchost.exe in a user's Documents directory."
+    },
+    "near-miss/system32": "The real one in System32",
+    "undocumented/nt-device-path": "The path logged as an NT device path"
+  },
+  "metabase-egress-inversion": {
+    "catches/bulk-download-by-outside-client": "A bulk download by an outside client",
+    "catches/host-pushes-data-out": "The host pushing data out",
+    "near-miss/quiet-host-below-floor": "A quiet host below the floor"
+  },
+  "metabase-reset-password-burst": {
+    "catches/payload-in-post-body": "A payload in the POST body",
+    "false-positive/proxy-logs-own-address": "A proxy that logs its own address",
+    "false-positive/shared-egress-after-forced-change": "An office resetting passwords together"
+  },
+  "metabase-reset-password-sqli": {
+    "catches/quote-in-query": "A quote in the query string",
+    "catches/literal-comment-opener": "A literal /* in the query",
+    "false-positive/token-with-matched-character": "A reset token with a matched character",
+    "excluded/marker-outside-query": "A marker outside the query string",
+    "blind-spot/post-body": "A payload in the POST body",
+    "near-miss/slash-in-query": "A plain slash in the query",
+    "undocumented/select-substring": "\"select\" inside another word"
+  },
+  "nemesiis-path-confusion-request": {
+    "catches/dots-climb-to-winsxs": "Three-dot climb to WinSxS",
+    "catches/dots-to-aspnet-webadmin": {
+      "label": "Three-dot climb to aspnet_webadmin",
+      "text": "The three-dot path climbs to the aspnet_webadmin folder."
+    },
+    "catches/no-cookieless-segment-needed": "No cookieless segment in the logged path",
+    "catches/quote-closes-externalsource": "A quote that closes ExternalSource",
+    "catches/iis-substituted-forms": "Characters that IIS rewrites in its log",
+    "catches/shared-sub-new": {
+      "label": "The Shared Sub New constructor",
+      "text": "The request carries the Shared Sub New constructor that holds the payload."
+    },
+    "false-positive/patched-host": "A patched server",
+    "blind-spot/in-web-root-variant": "A variant that stays inside the web root",
+    "blind-spot/writeup-no-listed-tokens": {
+      "label": "A request with none of the listed tokens",
+      "text": "A request with none of the listed tokens passes this rule."
+    },
+    "blind-spot/pipeline-keeps-part-of-uri": "A log pipeline that keeps only part of the URI",
+    "near-miss/dots-without-target": "Three-dot paths to something else",
+    "near-miss/winsxs-without-dots": "WinSxS without the three-dot climb",
+    "near-miss/curly-quotes-in-a-slug": "Curly quotes in a page address",
+    "near-miss/cookieless-session-url": "A normal cookieless session URL",
+    "near-miss/any-character-before-comma-one": "Any other character before ,1)",
+    "catches/percent-encoded-quote": {
+      "label": "Percent encoded quote",
+      "text": "The quote matches in raw, percent-encoded or IIS-substituted form."
+    }
+  },
+  "oauth-consent-sensitive-scopes": {
+    "catches/admin-consent-branch": "Consent given by an admin",
+    "near-miss/basic-sign-in-scope": "A basic sign-in scope"
+  },
+  "oauth2-permission-grant-post": {
+    "catches/graph-post-creates-grant": "A Graph POST that creates a grant",
+    "near-miss/read-only-request": "A read-only request"
+  },
+  "php-upload-progress-multipart-probe": {
+    "catches/amazon-guidance-form-upload": "The form upload in Amazon's guidance",
+    "false-positive/2018-technique": "The unrelated 2018 technique",
+    "false-positive/fake-poc": "A fake proof of concept",
+    "false-positive/file-content-contains-string": "An uploaded file that contains the string",
+    "blind-spot/oom-bug-without-field": "The memory bug reached without the field",
+    "blind-spot/body-inspection-limit": {
+      "label": "A body longer than the inspection limit",
+      "text": "A large leading field can push the field name past a WAF or proxy body inspection or logging limit."
+    },
+    "blind-spot/request-line-only-logs": "Logs with only the request line",
+    "near-miss/field-in-query-string": "The field name in the query string"
+  },
+  "ransomware-inhibit-recovery-native-utilities": {
+    "catches/wbadmin-backup-substring": {
+      "label": "wbadmin delete systemstatebackup",
+      "text": "The check covers delete systemstatebackup as well as delete backup."
+    },
+    "catches/wbadmin-delete-in-path-backup": {
+      "label": "\"delete\" in a path, with a backup command",
+      "text": "A wbadmin command with \"delete\" in a path also fires if it contains \"backup\", for example in a -backupTarget switch."
+    },
+    "catches/wbadmin-delete-in-path-catalog": {
+      "label": "\"delete\" in a path, with a catalog command",
+      "text": "A wbadmin command with \"delete\" in a path also fires if it contains \"catalog\", as restore catalog does."
+    },
+    "catches/bcdedit-spacing-varies": {
+      "label": "bcdedit with extra spaces",
+      "text": "The spacing in real commands varies, so extra spaces still match."
+    },
+    "catches/bcdedit-value-off": {
+      "label": "bcdedit with the value off",
+      "text": "Microsoft's Azure image steps write the value as Off."
+    },
+    "catches/bcdedit-quoted-value": {
+      "label": "bcdedit with a quoted value",
+      "text": "A quoted value has a quote before it instead of a space, and still matches."
+    },
+    "catches/renamed-by-original-file-name": {
+      "label": "A renamed copy, seen by its original name",
+      "text": "The rule also reads OriginalFileName, so renamed copies are caught."
+    },
+    "excluded/parent-shell": "The shell that starts the command",
+    "false-positive/admin-oldest-snapshot": "An admin removing the oldest snapshot",
+    "false-positive/corrupt-catalog": "Clearing a corrupt backup catalog",
+    "false-positive/wbadmin-keep-latest": "wbadmin keeping the latest backups",
+    "false-positive/wbadmin-retention-fires-high": "A scheduled wbadmin retention task",
+    "blind-spot/vss-service-stopped": "The shadow copy service stopped",
+    "blind-spot/powershell-win32-shadowcopy": {
+      "label": "PowerShell with Win32_ShadowCopy",
+      "text": "Shadow copies deleted from PowerShell through Win32_ShadowCopy are not covered."
+    },
+    "blind-spot/diskshadow-script": {
+      "label": "A diskshadow script",
+      "text": "diskshadow run in script mode is not covered."
+    },
+    "blind-spot/resize-shadowstorage": {
+      "label": "Shrinking the shadow storage",
+      "text": "vssadmin resize shadowstorage is not covered."
+    },
+    "blind-spot/reagentc-disable": {
+      "label": "reagentc /disable",
+      "text": "Switching off the recovery environment with reagentc is not covered."
+    },
+    "blind-spot/remove-wbbackupset": {
+      "label": "Remove-WBBackupSet",
+      "text": "The PowerShell command Remove-WBBackupSet is not covered."
+    },
+    "blind-spot/vss-api-writeup": {
+      "label": "Shadow copies removed through the VSS API",
+      "text": "The rule reads command lines only, so shadow copies removed through the VSS API or by stopping the service get past it."
+    },
+    "near-miss/list-shadows": "Listing shadow copies",
+    "near-miss/recovery-enabled-yes": "Recovery switched on",
+    "catches/delete-shadowstorage-substring": "vssadmin delete shadowstorage",
+    "catches/wbadmin-delete-backups": {
+      "label": "Wbadmin delete backups",
+      "text": "wbadmin deletes the backups themselves."
+    },
+    "catches/bcdedit-recovery-disabled": {
+      "label": "Bcdedit recovery disabled",
+      "text": "bcdedit disables automatic recovery, which stops Windows failing over to recovery after a failed boot."
+    }
+  },
+  "rclone-transfer-to-remote": {
+    "catches/huntress-include-from": {
+      "label": "The command Huntress saw",
+      "text": "\"rclone copy\" run from the E: drive to a mount point, with an --include-from file list."
+    },
+    "catches/renamed-by-original-file-name": "A renamed copy, seen by its original name",
+    "catches/renamed-by-description": "A renamed copy, seen by its description",
+    "catches/writeup-summary": "A renamed copy copying to a remote",
+    "false-positive/path-contains-verb": "A path that contains a command word",
+    "blind-spot/no-version-resource": "A build with no version details",
+    "blind-spot/rcd-and-config": "rclone rcd or a config-only run",
+    "blind-spot/mount": "rclone mount",
+    "blind-spot/serve": "rclone serve",
+    "blind-spot/no-pe-metadata": "Logs without file details",
+    "blind-spot/megasync-and-restic": "Other tools such as MEGAsync and Restic",
+    "near-miss/non-transfer-commands": "Commands that move no data",
+    "near-miss/other-binary-copy": "Another program with a copy command"
+  },
+  "remote-access-tool-service-install": {
+    "catches/screenconnect-name-with-other-binary": "The ScreenConnect name on another binary",
+    "catches/anydesk-standard-and-custom": {
+      "label": "Standard and custom AnyDesk",
+      "text": "The rule covers AnyDesk's install folder and custom clients installed as AnyDesk-<prefix>."
+    },
+    "catches/anydesk-binary-any-folder": "AnyDesk in any folder",
+    "catches/writeup-summary": "Each tool, installed as a service",
+    "catches/placeholder-filter-fires-on-every-install": "Every install, until you set the filter",
+    "false-positive/own-sanctioned-tool-before-filter": "Your own tool, before you set the filter",
+    "false-positive/user-or-helpdesk-install": "An install by a user or the helpdesk",
+    "excluded/sanctioned-instance-filter": "Your own instance, once filtered",
+    "catches/filter-is-per-instance": "Another ScreenConnect instance than yours",
+    "catches/sanctioned-tool-without-instance-id": "An approved tool without an instance ID",
+    "blind-spot/portable-run": "A portable copy that installs nothing",
+    "blind-spot/renamed-service-unrelated-folder": {
+      "label": "A renamed service in an unrelated folder",
+      "text": "A service with an innocuous name, whose binary was renamed and copied to an unrelated folder, is missed."
+    },
+    "blind-spot/folder-only-tool-other-folder": "TeamViewer or SimpleHelp in another folder",
+    "blind-spot/sanctioned-instance-abuse": {
+      "label": "Someone abusing your own instance",
+      "text": "The rule cannot see abuse of your own sanctioned instance."
+    },
+    "blind-spot/spoofed-sanctioned-id": {
+      "label": "A copied instance ID",
+      "text": "An intruder who copies your identifier into their own service path is filtered out too."
+    },
+    "near-miss/security-log-4697": "The same install in the Security log (4697)",
+    "near-miss/service-state-change-7036": "A service starting or stopping (7036)",
+    "near-miss/tool-name-without-path-separator": "A tool name that is not a folder",
+    "catches/mesh-agent": {
+      "label": "Mesh agent",
+      "text": "The service runs meshagent.exe."
+    },
+    "catches/rustdesk-install-folder": {
+      "label": "RustDesk install folder",
+      "text": "RustDesk is matched on its install folder."
+    }
+  }
+}

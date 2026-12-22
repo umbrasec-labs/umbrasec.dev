@@ -12,6 +12,9 @@ What it owns (and nothing else):
   - assets/umbra.js ......... the command-palette "Articles" entries
   - index.html .............. the hero trace-to-rule reel (hero_reel.py), one
                               example per sigma-pack file
+  - rules/<name>.html ....... one page per sigma-pack file (rule_pages.py), and
+                              the links to them: the pack table, the end of each
+                              article, the sitemap and the command palette
   - research/<slug>.html .... each article's prev/next footer nav, and its
                               JSON-LD dateModified + article:modified_time
                               (present only when "updated" is set), and its
@@ -52,6 +55,7 @@ from pathlib import Path
 import hero_reel
 import kev_coverage
 import og_cards
+import rule_pages
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "research" / "articles.json"
@@ -424,9 +428,11 @@ def render_sigma_rows(rows) -> str:
     out = []
     for r in rows:
         path, name = he(r["path"]), he(html.unescape(r["file"]))
+        page = f"../../{rule_pages.PAGE_DIR}/{Path(r['path']).stem}"
         out.append(
             '                    <tr class="border-t border-[#525252]">\n'
-            f'                        <td class="py-4 px-6"><a href="{path}" class="font-mono text-xs text-[#f25623] hover:text-[#f56e0f] break-all">{name}</a></td>\n'
+            f'                        <td class="py-4 px-6"><a href="{page}" class="font-mono text-xs text-[#f25623] hover:text-[#f56e0f] break-all">{name}</a> '
+            f'<a href="{path}" class="font-mono text-xs text-[#959c95] hover:text-[#f56e0f] underline underline-offset-2" aria-label="Raw file: {name}">raw</a></td>\n'
             f'                        <td class="py-4 px-6 text-[#959c95] whitespace-nowrap">{md_cell_to_html(r["kind"])}</td>\n'
             f'                        <td class="py-4 px-6">{md_cell_to_html(r["attack"])}</td>\n'
             f'                        <td class="py-4 px-6 text-[#959c95]">{md_cell_to_html(r["tactic"])}</td>\n'
@@ -603,7 +609,7 @@ def site_pages():
     """Every standard site page that carries the shared chrome (nav + footer)."""
     pages = ["index.html", "about.html", "exploited.html", "tools/index.html",
              "tools/sigma-pack/index.html"]
-    for sub in ("guide", "research"):
+    for sub in ("guide", "research", rule_pages.PAGE_DIR):
         pages += sorted(str(p.relative_to(ROOT)).replace("\\", "/") for p in (ROOT / sub).glob("*.html"))
     seen, out = set(), []
     for rel in pages:
@@ -676,6 +682,7 @@ def csp_enforced_problems(headers=None):
 DETECTIONS_CLAIMS = ROOT.parent / "detections" / "claims"
 REEL_MANIFEST = ROOT / "tools" / "site-build" / "hero-reel.json"
 COVERAGE_MAP = ROOT / "tools" / "site-build" / "kev-coverage.json"
+RULE_LABELS = ROOT / "tools" / "site-build" / "rule-pages.json"
 COVERAGE_ASSET = "assets/kev-coverage.json"
 RESEARCH_DIR = ROOT / "research"
 
@@ -761,6 +768,27 @@ def build(check: bool, list_drift: bool = False) -> int:
         if not list_drift:
             print("site-build: note - ../detections/claims not found; the hero reel was not rebuilt and KEV coverage keeps its committed claim counts.", file=sys.stderr)
 
+    # one page per pack file, and the links to them
+    rules = rule_pages.load(sigma_rows, SIGMA_DIR, articles)
+    labels = json.loads(RULE_LABELS.read_text(encoding="utf-8"))
+    stray = sorted(set(labels) - {r["name"] for r in rules})
+    if stray:
+        sys.exit(f"error: rule-pages.json names rules that are not in the pack: {', '.join(stray)}")
+    pack_page = (SIGMA_DIR / "index.html").read_text(encoding="utf-8")
+
+    def page_args(r):
+        return r, rules, pack_page, render_footer("../"), labels.get(r["name"], {})
+
+    if DETECTIONS_CLAIMS.is_dir():
+        for r in rules:
+            add(f"{rule_pages.PAGE_DIR}/{r['name']}.html",
+                lambda t, r=r: rule_pages.build(*page_args(r), DETECTIONS_CLAIMS))
+    add("sitemap.xml", lambda t: replace_region(t, "rules", rule_pages.sitemap(rules), ROOT / "sitemap.xml"))
+    add("assets/umbra.js", lambda t: replace_region(t, "rules", rule_pages.palette(rules, js), ROOT / "assets/umbra.js"))
+    for a in articles:
+        rel = f"research/{a['slug']}.html"
+        add(rel, lambda t, a=a, rel=rel: rule_pages.rewrite_article(t, a["slug"], rules, rel))
+
     # /exploited: the CVE coverage mapping, with claim counts from the ledger
     coverage = kev_coverage.load_mapping(COVERAGE_MAP)
     claims_dir = DETECTIONS_CLAIMS if DETECTIONS_CLAIMS.is_dir() else None
@@ -789,7 +817,7 @@ def build(check: bool, list_drift: bool = False) -> int:
     changes = []
     for rel, fns in transforms.items():
         path = ROOT / rel
-        old = path.read_text(encoding="utf-8")
+        old = path.read_text(encoding="utf-8") if path.exists() else ""  # a new rule has no page yet
         new = old
         for fn in fns:
             new = fn(new)
@@ -816,6 +844,7 @@ def build(check: bool, list_drift: bool = False) -> int:
     bad_enforced = csp_enforced_problems()
     html_links = html_link_problems()
     long_descs = description_problems()
+    old_pages = rule_pages.problems(rules, {r["name"]: rule_pages.digest(*page_args(r)) for r in rules}, ROOT)
     old_cards = og_cards.outdated(og_card_inputs(articles))
     coverage_issues = kev_coverage.problems(coverage, kev_coverage.named_cves(SIGMA_DIR, RESEARCH_DIR),
                                             SIGMA_DIR, RESEARCH_DIR, articles)
@@ -875,6 +904,12 @@ def build(check: bool, list_drift: bool = False) -> int:
                 print(f"  - {rel}: {why}")
             print(f"\nGive each page one <meta name=\"description\"> of at most {DESC_MAX} characters (about 155 is the target).")
             problems = True
+        if old_pages:
+            print("site-build: RULE PAGES - pages in rules/ that do not match the pack:")
+            for rel, why in old_pages:
+                print(f"  - {rel}: {why}")
+            print("\nRegenerate where ../detections sits next to this repo, then git add rules (delete a page with no rule).")
+            problems = True
         if old_cards:
             print("site-build: SHARE IMAGE - article cards in assets/og that do not match the articles:")
             for rel, why in old_cards:
@@ -917,6 +952,7 @@ def build(check: bool, list_drift: bool = False) -> int:
         return 0
 
     for path, new in changes:
+        path.parent.mkdir(exist_ok=True)
         path.write_text(new, encoding="utf-8")
         print(f"  updated {path.relative_to(ROOT)}")
     if not changes:

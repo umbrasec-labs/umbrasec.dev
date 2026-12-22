@@ -29,7 +29,7 @@ TIERS = ("rule", "partial", "writeup", "none")
 NEEDS_RULE = ("rule", "partial")
 NEEDS_ARTICLE = ("rule", "partial", "writeup")
 
-RULE_URL = "https://github.com/umbrasec-labs/umbrasec.dev/blob/master/tools/sigma-pack/"
+RULE_URL = "/rules/"  # plus the file's stem: its page, see rule_pages.py
 
 
 def load_mapping(path: Path) -> list:
@@ -150,7 +150,7 @@ def render_asset(mapping: list, articles: list, claims_dir, committed) -> str:
             "kev": e["kev"],
             "label": e["label"],
             "note": e["note"],
-            "rules": [{"name": Path(r).name, "url": RULE_URL + r} for r in rules],
+            "rules": [{"name": Path(r).name, "url": RULE_URL + Path(r).stem} for r in rules],
             "article": {"title": titles[slug], "url": f"/research/{slug}"} if slug else None,
             "attack": e.get("attack") or [],
             "claims": claims,
@@ -174,7 +174,7 @@ def render_cards(entries: list) -> str:
             meta.append(f'<span>{e["claims"]} tested claims</span>')
         if e["attack"]:
             meta.append(f'<span>{esc(" ".join(e["attack"]))}</span>')
-        links = [f'<a class="mono" href="{esc(r["url"])}" target="_blank" rel="noopener">{esc(r["name"])}</a>' for r in e["rules"]]
+        links = [f'<a class="mono" href="{esc(r["url"])}">{esc(r["name"])}</a>' for r in e["rules"]]
         links.append(f'<a href="{esc(e["article"]["url"])}">{esc(e["article"]["title"])}</a>')
         cards.append(f"""                <article class="card" data-cve="{esc(e["cve"])}">
                     <div class="top"><span class="cve">{esc(e["cve"])}</span><span class="tag"><span class="sw tier-{e["tier"]}"></span>{TIER_LABELS[e["tier"]]}</span></div>

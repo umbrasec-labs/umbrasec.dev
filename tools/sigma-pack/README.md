@@ -20,6 +20,10 @@ sigma check tools/sigma-pack/rules/
 
 ## ATT&CK coverage
 
+Each file has its own page at `https://umbrasec.dev/rules/<name>` (the file name
+without its extension) with what it catches, what sets it off by mistake and what
+it misses.
+
 | Rule / query | Type | MITRE ATT&CK | Tactic | Status |
 |---|---|---|---|---|
 | [`kerberoasting-rc4-service-ticket.yml`](rules/windows/kerberoasting-rc4-service-ticket.yml) | Sigma | [T1558.003](https://attack.mitre.org/techniques/T1558/003/) Kerberoasting | Credential Access | experimental |

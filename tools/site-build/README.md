@@ -111,6 +111,26 @@ the PNG, so CI needs no drawing libraries. Drawing needs pycairo and PyGObject
 and uses the fonts cached by `tools/brand-video`. Bump `DESIGN` in the script
 after changing the design. Every other page keeps `assets/og.png`.
 
+## Rule pages
+
+Each sigma-pack file has a page at `/rules/<name>`, written by `rule_pages.py`
+from the rule file, its row in the pack README, its claims in
+`../detections/claims/<name>.yml` and `research/articles.json`. The same run adds
+the links to it: the pack table, the end of each article the rule names, the
+sitemap, the command palette and the cards on `/exploited`.
+
+- After changing a rule or its claims, run `build_indexes.py` and
+  `git add rules`. Pages are only written where `../detections` sits next to this
+  repo.
+- `--check` fails on a page that is missing, older than its rule, or left over
+  from a deleted rule. In CI there are no claims, so an edit to the claims alone
+  is only caught by a local run.
+- Labels come from the claim ids. Put better wording in `rule-pages.json`:
+  `"<claim id>": "label"`, or `{"label": ..., "text": ...}` when the quoted
+  explanation is only part of a sentence. An id that no longer exists stops the
+  build.
+- KQL pages say that their claims are not run, because CI has no Kusto engine.
+
 ## Commands
 
 ```sh

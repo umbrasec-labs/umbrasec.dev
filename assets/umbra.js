@@ -61,6 +61,41 @@
     { group: "Articles", label: "Detecting OAuth Consent Phishing", hint: "T1528", icon: "fa-user-shield", href: "research/detecting-oauth-consent-phishing", keywords: "oauth consent phishing entra azure ad graph illicit grant token mfa m365 office 365 app credentials secret certificate service principal persistence t1098.001" },
     { group: "Articles", label: "Detecting Kerberoasting with Sigma", hint: "T1558.003", icon: "fa-shield-halved", href: "research/detecting-kerberoasting", keywords: "kerberos rc4 detection sigma active directory 4769" },
     /* AUTO:articles END */
+    /* AUTO:rules START */
+    { group: "Rules", label: "Kerberoasting - RC4 Service Ticket Requested", hint: "T1558.003", icon: "fa-filter", href: "rules/kerberoasting-rc4-service-ticket", keywords: "kerberoasting-rc4-service-ticket kerberoasting rc4 service ticket credential access t1558.003" },
+    { group: "Rules", label: "Kerberoasting - High Volume of Distinct SPN Requests", hint: "T1558.003", icon: "fa-filter", href: "rules/kerberoasting-spn-fanout", keywords: "kerberoasting-spn-fanout kerberoasting spn fanout credential access t1558.003" },
+    { group: "Rules", label: "Kerberoasting - Honeypot SPN Ticket Requested", hint: "T1558.003", icon: "fa-filter", href: "rules/kerberoasting-honeypot-spn", keywords: "kerberoasting-honeypot-spn kerberoasting honeypot spn credential access t1558.003" },
+    { group: "Rules", label: "Entra ID audit: consent to an app requesting sensitive delegated scopes", hint: "T1528", icon: "fa-filter", href: "rules/oauth-consent-sensitive-scopes", keywords: "oauth-consent-sensitive-scopes oauth consent sensitive scopes credential access t1528 steal application token" },
+    { group: "Rules", label: "The moment a delegated permission grant is created via Microsoft Graph", hint: "T1528", icon: "fa-filter", href: "rules/oauth2-permission-grant-post", keywords: "oauth2-permission-grant-post oauth2 permission grant post credential access t1528 steal application token" },
+    { group: "Rules", label: "App-role (application permission) assignments - standing, user-independent access", hint: "T1528", icon: "fa-filter", href: "rules/app-role-assignment", keywords: "app-role-assignment app role assignment credential access t1528 steal application token" },
+    { group: "Rules", label: "OAuth consent phishing follow-on: persistence via added app credentials", hint: "T1098.001", icon: "fa-filter", href: "rules/app-credential-added", keywords: "app-credential-added app credential added persistence / privilege escalation t1098.001 additional cloud credentials" },
+    { group: "Rules", label: "Metabase bulk extraction: egress inversion on a BI host", hint: "T1567", icon: "fa-filter", href: "rules/metabase-egress-inversion", keywords: "metabase-egress-inversion metabase egress inversion exfiltration t1567 over web service" },
+    { group: "Rules", label: "LiteLLM Proxy Spawning Shell or Recon Utility", hint: "T1190", icon: "fa-filter", href: "rules/litellm-proxy-spawns-shell", keywords: "litellm-proxy-spawns-shell litellm proxy spawns shell initial access / execution t1190 exploit public-facing app t1059 command & scripting" },
+    { group: "Rules", label: "LiteLLM MCP Test Endpoint Requested", hint: "T1190", icon: "fa-filter", href: "rules/litellm-mcp-test-endpoint", keywords: "litellm-mcp-test-endpoint litellm mcp test endpoint initial access t1190 exploit public-facing app" },
+    { group: "Rules", label: "LiteLLM 1.107.0 Credential Stealer Dropped on Linux Host", hint: "T1195.002", icon: "fa-filter", href: "rules/litellm-stealer-files-linux", keywords: "litellm-stealer-files-linux litellm stealer files linux initial access / persistence credential t1195.002 compromise software supply chain t1546 event triggered execution t1552 unsecured credentials" },
+    { group: "Rules", label: "LiteLLM 1.107.0 Credential Stealer Dropped on Windows Host", hint: "T1195.002", icon: "fa-filter", href: "rules/litellm-stealer-files-windows", keywords: "litellm-stealer-files-windows litellm stealer files windows initial access / persistence credential t1195.002 compromise software supply chain t1546 event triggered execution t1552 unsecured credentials" },
+    { group: "Rules", label: "LiteLLM 1.107.0 Stealer Exfiltration to Lookalike Domain", hint: "T1041", icon: "fa-filter", href: "rules/litellm-stealer-exfil", keywords: "litellm-stealer-exfil litellm stealer exfil exfiltration t1041 over c2 channel" },
+    { group: "Rules", label: "Masquerading svchost.exe Outside System32", hint: "T1036.005", icon: "fa-filter", href: "rules/masquerading-svchost-outside-system32", keywords: "masquerading-svchost-outside-system32 masquerading svchost outside system32 stealth t1036.005 match legitimate resource name or location" },
+    { group: "Rules", label: "Cloudflare Tunnel Service Installed", hint: "T1543.003", icon: "fa-filter", href: "rules/cloudflared-tunnel-service-install", keywords: "cloudflared-tunnel-service-install cloudflared tunnel service install persistence / command & control t1543.003 windows t1572 protocol tunneling" },
+    { group: "Rules", label: "Metabase Password Reset SQL Injection Attempt", hint: "T1190", icon: "fa-filter", href: "rules/metabase-reset-password-sqli", keywords: "metabase-reset-password-sqli metabase reset password sqli initial access t1190 exploit public-facing app" },
+    { group: "Rules", label: "Metabase Password Reset Request Burst From One Source", hint: "T1190", icon: "fa-filter", href: "rules/metabase-reset-password-burst", keywords: "metabase-reset-password-burst metabase reset password burst initial access t1190 exploit public-facing app" },
+    { group: "Rules", label: "PHP Upload-Progress Multipart Probe (php2shell-adjacent)", hint: "T1190", icon: "fa-filter", href: "rules/php-upload-progress-multipart-probe", keywords: "php-upload-progress-multipart-probe php upload progress multipart probe initial access t1190 exploit public-facing app" },
+    { group: "Rules", label: "Shadow Copies Deleted or Boot Recovery Disabled via Native Utility", hint: "T1490", icon: "fa-filter", href: "rules/ransomware-inhibit-recovery-native-utilities", keywords: "ransomware-inhibit-recovery-native-utilities ransomware inhibit recovery native utilities impact t1490 system" },
+    { group: "Rules", label: "Defender Settings Changed via SystemSettingsAdminFlows Outside the Settings App", hint: "T1685", icon: "fa-filter", href: "rules/defender-tamper-systemsettingsadminflows", keywords: "defender-tamper-systemsettingsadminflows defender tamper systemsettingsadminflows defense impairment t1685 disable or modify tools" },
+    { group: "Rules", label: "WinRAR or 7-Zip Archive Built From an Administrative Share", hint: "T1560.001", icon: "fa-filter", href: "rules/archiver-admin-share-collection", keywords: "archiver-admin-share-collection archiver admin share collection t1560.001 archive via utility t1039 data from network shared drive" },
+    { group: "Rules", label: "Rclone Copy or Sync Run, Including Renamed Binaries", hint: "T1567.002", icon: "fa-filter", href: "rules/rclone-transfer-to-remote", keywords: "rclone-transfer-to-remote rclone transfer to remote exfiltration t1567.002 cloud storage" },
+    { group: "Rules", label: "Remote Access Tool Installed as a Service", hint: "T1219.002", icon: "fa-filter", href: "rules/remote-access-tool-service-install", keywords: "remote-access-tool-service-install remote access tool service install command & control / persistence t1219.002 desktop software t1543.003 windows" },
+    { group: "Rules", label: "AI Coding Agent CLI Started Headless With Approvals Off", hint: "T1059", icon: "fa-filter", href: "rules/ai-agent-cli-headless-approval-bypass", keywords: "ai-agent-cli-headless-approval-bypass ai agent cli headless approval bypass execution t1059 command & scripting" },
+    { group: "Rules", label: "AI Coding Agent Shell Runs a Risky Command", hint: "T1059", icon: "fa-filter", href: "rules/ai-agent-shell-risky-command", keywords: "ai-agent-shell-risky-command ai agent shell risky command execution / credential access & control t1059 scripting t1698 indirect prompt injection t1552.001 credentials in files t1105 ingress tool transfer" },
+    { group: "Rules", label: "AI coding agent shells and the editor terminal: credential read, or download then interpreter", hint: "T1059", icon: "fa-filter", href: "rules/all-agent-shells-risky-command", keywords: "all-agent-shells-risky-command all agent shells risky command execution / credential access & control t1059 scripting t1552.001 credentials in files t1105 ingress tool transfer" },
+    { group: "Rules", label: "AI Coding Agent Changes Its Own Config by Command", hint: "T1546", icon: "fa-filter", href: "rules/ai-agent-config-changed-by-command", keywords: "ai-agent-config-changed-by-command ai agent config changed by command persistence / execution t1546 event triggered t1698 indirect prompt injection" },
+    { group: "Rules", label: "AI Coding Agent Config File Created Outside Git and Editors", hint: "T1546", icon: "fa-filter", href: "rules/ai-agent-config-new-file", keywords: "ai-agent-config-new-file ai agent config new file persistence / initial access t1546 event triggered execution t1195.002 compromise software supply chain" },
+    { group: "Rules", label: "AI coding agent config files written, with the writer named", hint: "T1546", icon: "fa-filter", href: "rules/ai-agent-config-file-writes", keywords: "ai-agent-config-file-writes ai agent config file writes persistence / initial access t1546 event triggered execution t1195.002 compromise software supply chain" },
+    { group: "Rules", label: "NemesIIS Exploit Request in IIS Logs (CVE-2026-142748)", hint: "T1190", icon: "fa-filter", href: "rules/nemesiis-path-confusion-request", keywords: "nemesiis-path-confusion-request nemesiis path confusion request initial access t1190 exploit public-facing app" },
+    { group: "Rules", label: "IIS Worker Process Starts a Shell or Recon Tool", hint: "T1190", icon: "fa-filter", href: "rules/iis-worker-spawns-shell-or-recon", keywords: "iis-worker-spawns-shell-or-recon iis worker spawns shell or recon initial access / execution t1190 exploit public-facing app t1059 command & scripting" },
+    { group: "Rules", label: "IIS Worker Process Reads an ASPX Page from the Component Store", hint: "T1190", icon: "fa-filter", href: "rules/iis-worker-reads-winsxs-aspx", keywords: "iis-worker-reads-winsxs-aspx iis worker reads winsxs aspx initial access t1190 exploit public-facing app" },
+    { group: "Rules", label: "NemesIIS (CVE-2026-142748): the IIS worker compiles VB.NET on a server where it did not before", hint: "T1190", icon: "fa-filter", href: "rules/iis-worker-vb-compile-first-seen", keywords: "iis-worker-vb-compile-first-seen iis worker vb compile first seen initial access t1190 exploit public-facing app" },
+    /* AUTO:rules END */
     { group: "External", label: "GitHub", hint: "github.com/umbrasec-labs/umbrasec.dev", icon: "fa-github", brand: true, href: "https://github.com/umbrasec-labs/umbrasec.dev", external: true },
     { group: "External", label: "Email 0xdev1@umbrasec.dev", hint: "mail", icon: "fa-paper-plane", href: "mailto:0xdev1@umbrasec.dev", external: true },
   ];
@@ -69,7 +104,7 @@
   // whatever order entries were written or generated in. Array.prototype.sort
   // is stable in every browser that ships ES2019, so within-group order above
   // is preserved. Unknown groups sort to the end rather than being dropped.
-  const GROUP_ORDER = ["Navigate", "Guide", "Tools", "Articles", "External"];
+  const GROUP_ORDER = ["Navigate", "Guide", "Tools", "Articles", "Rules", "External"];
   const groupRank = (g) => {
     const i = GROUP_ORDER.indexOf(g);
     return i === -1 ? GROUP_ORDER.length : i;
@@ -102,7 +137,7 @@
   function renderList(query) {
     const q = query.trim().toLowerCase();
     filtered = COMMANDS.filter((c) => {
-      if (!q) return true;
+      if (!q) return c.group !== "Rules";   // too many to list before a search
       return (c.label + " " + (c.keywords || "") + " " + c.group).toLowerCase().includes(q);
     });
     activeIndex = 0;
@@ -326,7 +361,7 @@
 
   /* ── Code copy buttons ────────────────────────────────────────── */
   let codeCount = 0;
-  $$(".prose pre").forEach((pre) => {
+  $$(".prose pre, .rulepage pre").forEach((pre) => {
     const wrap = document.createElement("div");
     wrap.className = "code-wrap";
     pre.parentNode.insertBefore(wrap, pre);
