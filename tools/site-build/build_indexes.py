@@ -14,7 +14,8 @@ What it owns (and nothing else):
                               example per sigma-pack file
   - research/<slug>.html .... each article's prev/next footer nav, and its
                               JSON-LD dateModified + article:modified_time
-                              (present only when "updated" is set)
+                              (present only when "updated" is set), and its
+                              share image tags (the cards are drawn by og_cards.py)
 
 Everything else in those files - hand-written prose, article bodies, the channel
 boilerplate, the guide/tooling sitemap entries - is left untouched. The generator
@@ -32,7 +33,8 @@ fails when a site page's meta description is missing or longer than 160
 characters (decoded text), when a sigma-pack rule's detection map (or one list
 item of it) names the same field twice, which Chainsaw cannot load, and when
 ai-agent-config-changed-by-command stops recognising agents the same way as
-ai-agent-shell-risky-command. The
+ai-agent-shell-risky-command, or when an article's share image is missing or
+older than its title, category or tags (og_cards.py). The
 homepage trace-to-rule reel is generated (hero_reel.py), so a rule or claim
 edit shows up as drift in index.html.
 """
@@ -49,6 +51,7 @@ from pathlib import Path
 
 import hero_reel
 import kev_coverage
+import og_cards
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "research" / "articles.json"
@@ -554,6 +557,36 @@ def rewrite_modified(text, updated, path):
     return text
 
 
+# ---- article share image -------------------------------------------------------
+
+OG_IMAGE_RES = (
+    ("og:image", re.compile(r'(<meta property="og:image" content=")[^"]*(">)')),
+    ("og:image:alt", re.compile(r'(<meta property="og:image:alt" content=")[^"]*(">)')),
+    ("twitter:image", re.compile(r'(<meta name="twitter:image" content=")[^"]*(">)')),
+    ("JSON-LD image", re.compile(r'(^ *"image": ")[^"]*(",?$)', re.M)),
+)
+
+
+def rewrite_og(text, a, path):
+    """Point the article's share image tags at its own card."""
+    url = f"https://umbrasec.dev/{og_cards.CARD_DIR}/{a['slug']}.png"
+    alt = html.escape(f"UMBRASEC - {a['nav_title']}")  # an attribute, so quotes too
+    for label, rx in OG_IMAGE_RES:
+        if len(rx.findall(text)) != 1:
+            sys.exit(f"error: expected exactly one {label} in {path}")
+        value = alt if label == "og:image:alt" else url
+        text = rx.sub(lambda m: m.group(1) + value + m.group(2), text, count=1)
+    return text
+
+
+def og_card_inputs(articles):
+    """slug -> what its card shows."""
+    return {a["slug"]: og_cards.card_inputs(
+                a, CATEGORIES[a["category"]][0],
+                (RESEARCH_DIR / f"{a['slug']}.html").read_text(encoding="utf-8"))
+            for a in articles}
+
+
 # ---- shared footer -------------------------------------------------------------
 
 FOOTER_RE = re.compile(r'<footer\b.*?</footer>', re.DOTALL)
@@ -746,6 +779,7 @@ def build(check: bool, list_drift: bool = False) -> int:
             sys.exit(f"error: manifest references {rel} but the file does not exist")
         add(rel, lambda t, i=i, rel=rel: rewrite_nav(t, nav_prev(articles, i), nav_next(articles, i), ROOT / rel))
         add(rel, lambda t, a=a, rel=rel: rewrite_modified(t, a.get("updated"), ROOT / rel))
+        add(rel, lambda t, a=a, rel=rel: rewrite_og(t, a, ROOT / rel))
 
     # shared footer on every site page (depth-aware relative links)
     for rel in site_pages():
@@ -782,6 +816,7 @@ def build(check: bool, list_drift: bool = False) -> int:
     bad_enforced = csp_enforced_problems()
     html_links = html_link_problems()
     long_descs = description_problems()
+    old_cards = og_cards.outdated(og_card_inputs(articles))
     coverage_issues = kev_coverage.problems(coverage, kev_coverage.named_cves(SIGMA_DIR, RESEARCH_DIR),
                                             SIGMA_DIR, RESEARCH_DIR, articles)
     no_nav_link = kev_coverage.nav_problems(site_pages() + ["404.html"], ROOT)
@@ -839,6 +874,12 @@ def build(check: bool, list_drift: bool = False) -> int:
             for rel, why in long_descs:
                 print(f"  - {rel}: {why}")
             print(f"\nGive each page one <meta name=\"description\"> of at most {DESC_MAX} characters (about 155 is the target).")
+            problems = True
+        if old_cards:
+            print("site-build: SHARE IMAGE - article cards in assets/og that do not match the articles:")
+            for rel, why in old_cards:
+                print(f"  - {rel}: {why}")
+            print("\nRun:  python3 tools/site-build/og_cards.py   then git add assets/og (delete a card with no article).")
             problems = True
         if bad_hashes:
             print("site-build: CSP - 404.html inline script hash not in _headers:")
@@ -906,6 +947,11 @@ def build(check: bool, list_drift: bool = False) -> int:
         for rel, n, field in repeated_fields:
             print(f"  - {rel}:{n}: {field}")
         print("Split it; the hook will fail while this stands.")
+    if old_cards:
+        print("site-build: WARNING - share images that do not match the articles:")
+        for rel, why in old_cards:
+            print(f"  - {rel}: {why}")
+        print("Run python3 tools/site-build/og_cards.py; the hook will fail while this stands.")
     if coverage_issues:
         print("site-build: WARNING - kev-coverage.json does not match the pack and articles:")
         for issue in coverage_issues:

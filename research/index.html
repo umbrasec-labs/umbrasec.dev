@@ -104,7 +104,7 @@
                     NemesIIS (CVE-2026-142748): Detecting the One-Request IIS Takeover
                 </div>
                 <p class="text-sm text-[#959c95] mb-5">
-                    NemesIIS (CVE-2026-142748): unauthenticated code execution in ASP.NET on .NET Framework under IIS, exploited within a day and in CISA KEV. The three-flaw chain at a defender's depth, which builds are fixed, what to log, three Sigma rules, a Defender hunt for first-seen VB.NET compiles, and response steps including machine key rotation.
+                    One GET request runs code on a Windows server with classic ASP.NET on IIS. Who is exposed, what to log, three Sigma rules and a Defender hunt.
                 </p>
                 <div class="flex items-center text-xs font-mono text-[#f25623]">
                     <span>Dec 10, 2026</span>
@@ -122,7 +122,7 @@
                     Binance's $6.3B Theft: Nobody Stole a Key
                 </div>
                 <p class="text-sm text-[#959c95] mb-5">
-                    The 29 October 2026 Binance hot wallet theft: about $6.3 billion from ten chains in about 30 minutes, attributed by the FBI to North Korea's TraderTraitor, with no private key leak. Updated with Binance's initial findings: a coding assignment from a job approach, an internal AI tool used to reach two more engineers, and a deployment token that led to the signing service. The dated timeline, how 50 EIP-7702 authorisations made the Ethereum hot wallet run an attacker sweeper, a read-only delegation check, signer policy, and a Kubernetes audit rule for signing workloads.
+                    About $6.3 billion left ten chains in about 30 minutes, with no private key leak. The timeline, how the signing was abused, and what defenders can watch.
                 </p>
                 <div class="flex items-center text-xs font-mono text-[#f25623]">
                     <span>Nov 01, 2026</span>
@@ -140,7 +140,7 @@
                     What a Hijacked AI Coding Agent Leaves in Your Logs
                 </div>
                 <p class="text-sm text-[#959c95] mb-5">
-                    How malware and planted prompts turn an AI coding agent into a confused deputy, from Nx s1ngularity and Amazon Q for VS Code 1.84.0 to the Roo Code auto-approve bypasses. What each kind of agent leaves in endpoint logs, and four detections that ship with the article, in Sigma rules and Defender XDR hunts, each with its limits stated.
+                    How malware and planted prompts turn a coding agent against its user, what each kind of agent leaves in endpoint logs, and four detections with their limits.
                 </p>
                 <div class="flex items-center text-xs font-mono text-[#f25623]">
                     <span>Oct 26, 2026</span>
@@ -158,7 +158,7 @@
                     The Remote Support Appliance Was Open for Seven Weeks - CVE-2026-102764 and What ARMORY CASTLE Left Behind
                 </div>
                 <p class="text-sm text-[#959c95] mb-5">
-                    CVE-2026-102764 is a CVSS 9.3 authentication bypass in BeyondTrust Remote Support, exploited as a zero-day since late August 2026 by ARMORY CASTLE (formerly UNC5221). The timeline, the SAWFLY web shell that returns 404 to scanners, the BARECLAW SOCKS5-over-WebSocket tunnel hidden via HAProxy, SUID and sudoers persistence, anti-forensic log deletion, the hashes and YARA Mandiant published, and why patching does not remove persistence.
+                    ARMORY CASTLE used a CVSS 9.3 BeyondTrust auth bypass as a zero-day. The web shell, the hidden tunnel, and why patching does not remove persistence.
                 </p>
                 <div class="flex items-center text-xs font-mono text-[#f25623]">
                     <span>Oct 25, 2026</span>
@@ -176,7 +176,7 @@
                     When the Allowlist Isn't a Boundary - Auto-Approve Bypasses in an Abandoned AI Coding Agent
                 </div>
                 <p class="text-sm text-[#959c95] mb-5">
-                    Five command auto-approve bypasses in Roo Code (CVE-2026-110202 through 110206), all through version 3.54.0, let a command pass the allowlist check and then run something else in the shell. The delivery is indirect prompt injection, no local access needed; every bypass needs auto-approval on. There is no fix - the repository was archived on 15 May 2026. Why a command allowlist is not a security boundary, how it maps to excessive agency and the confused deputy, and what a defender does about an unmaintained AI agent.
+                    Five Roo Code flaws let a command pass the allowlist and run something else. There is no fix, so here is what to do about an unmaintained agent.
                 </p>
                 <div class="flex items-center text-xs font-mono text-[#f25623]">
                     <span>Oct 25, 2026</span>
@@ -194,7 +194,7 @@
                     php2shell and the Hallucinated Exploit - What Defenders Should Actually Do About CVE-2026-109618/109619
                 </div>
                 <p class="text-sm text-[#959c95] mb-5">
-                    CVE-2026-109618 and CVE-2026-109619 are two critical memory-safety bugs allowing unauthenticated RCE in PHP itself, patched 21 October 2026 in 8.5.12 / 8.4.27 / 8.3.36 / 8.2.35. But most public PoCs are a 2018 session-poisoning plus LFI technique a language model confused for the real flaw. The real bug, why exploitation is hard, what the telemetry actually says, how to detect attempts without letting an LLM triage them, and why accurate threat intel is not downplaying.
+                    Two critical PHP bugs are real, but most public PoCs are a 2018 trick a language model confused for them. How to tell them apart and detect attempts.
                 </p>
                 <div class="flex items-center text-xs font-mono text-[#f25623]">
                     <span>Oct 25, 2026</span>
@@ -212,7 +212,7 @@
                     Sixteen Days From KEV to Exfiltration - What the Mathspace Breach Says About Internal Tooling
                 </div>
                 <p class="text-sm text-[#959c95] mb-5">
-                    CVE-2026-72898 turns Metabase's password reset endpoint into unauthenticated administrator access, and a BI tool is pre-joined access to everything it is credentialed to reach. Patch available 6 August, intrusion 10 August, CISA KEV 11 August, data gone 27 August. The timeline, what the CVSS vectors predicted, two Sigma rules and an egress query, and why this was an inventory failure rather than a patching one.
+                    A Metabase flaw went from patch to stolen data in three weeks. The timeline, two Sigma rules, an egress query, and why this was an inventory failure.
                 </p>
                 <div class="flex items-center text-xs font-mono text-[#f25623]">
                     <span>Sep 17, 2026</span>
@@ -230,7 +230,7 @@
                     Your MSP's RMM Is Your Attack Surface - What the N-central Compromise Means for MSP Customers
                 </div>
                 <p class="text-sm text-[#959c95] mb-5">
-                    N-central is the RMM platform your MSP uses to manage your fleet, and in early August 2026 two authentication bypasses in it were exploited in the wild. You cannot patch someone else's server - but every artifact the operators left behind ran on your machines. The timeline, what the advisories actually tell you, endpoint-side detections, and the questions to put to your provider this week.
+                    You cannot patch your MSP's server, but what the attackers left behind ran on your machines. Endpoint detections, and the questions to ask your provider.
                 </p>
                 <div class="flex items-center text-xs font-mono text-[#f25623]">
                     <span>Aug 12, 2026</span>
@@ -248,7 +248,7 @@
                     SafePay Is Claiming Australian Victims - Why Real Estate Agencies Are in the Blast Radius
                 </div>
                 <p class="text-sm text-[#959c95] mb-5">
-                    SafePay is a centralized ransomware crew now claiming Australian victims, and real-estate agencies fit its target profile almost perfectly - data-rich, cash-handling, thinly defended, and spread across franchise offices under one brand. The playbook stage by stage - edge devices, infostealer-harvested logins, living-off-the-land movement, commodity exfiltration - mapped to the Essential Eight controls that break each link, plus four Sigma rules.
+                    Why real-estate agencies fit SafePay's target profile, the playbook stage by stage, the Essential Eight controls that break it, and four Sigma rules.
                 </p>
                 <div class="flex items-center text-xs font-mono text-[#f25623]">
                     <span>Jun 20, 2026</span>
@@ -266,7 +266,7 @@
                     How INC Ransom Hits Australian Organisations - and the Essential Eight That Stops It
                 </div>
                 <p class="text-sm text-[#959c95] mb-5">
-                    INC Ransom is a RaaS crew actively claiming Australian victims, and the firms it lands on look a lot like yours. The affiliate playbook stage by stage - phishing, unpatched edge devices, bought credentials, living-off-the-land movement, commodity exfiltration - mapped to the Essential Eight controls that break each link in the chain, plus four Sigma rules.
+                    The INC Ransom affiliate playbook stage by stage, mapped to the Essential Eight controls that break each link, plus four Sigma rules.
                 </p>
                 <div class="flex items-center text-xs font-mono text-[#f25623]">
                     <span>Jun 15, 2026</span>
@@ -284,7 +284,7 @@
                     Securing AI Agents: A Defender's Guide to Tool-Calling LLMs
                 </div>
                 <p class="text-sm text-[#959c95] mb-5">
-                    The moment you give a model tools, its output stops being text and becomes actions. The agent threat surface - excessive agency, indirect injection via tool output, the MCP supply chain, the confused-deputy identity problem - what to log, and the detections and containment architecture that keep one bad instruction from becoming an incident.
+                    Give a model tools and its output becomes actions. The agent threat surface, what to log, and the containment that keeps one bad instruction small.
                 </p>
                 <div class="flex items-center text-xs font-mono text-[#f25623]">
                     <span>Jun 14, 2026</span>
@@ -302,7 +302,7 @@
                     Detecting the LiteLLM Command Injection (CVE-2026-42271) in Your AI Gateway
                 </div>
                 <p class="text-sm text-[#959c95] mb-5">
-                    An authenticated command injection in LiteLLM's MCP preview endpoints - in CISA KEV and actively exploited - that chains with the Starlette "BadHost" bug (CVE-2026-48710) into unauthenticated RCE. The mechanism, what to log, and two runnable Sigma rules with tuning notes.
+                    A LiteLLM command injection in CISA KEV that chains with BadHost into unauthenticated RCE. The mechanism, what to log, and two Sigma rules.
                 </p>
                 <div class="flex items-center text-xs font-mono text-[#f25623]">
                     <span>Jun 13, 2026</span>
@@ -320,7 +320,7 @@
                     Prompt Injection and the OWASP LLM Top 10: A Field Guide for Defenders
                 </div>
                 <p class="text-sm text-[#959c95] mb-5">
-                    The OWASP LLM Top 10 read as a defender's checklist: why prompt injection has no patch, the "lethal trifecta" behind incidents like EchoLeak (CVE-2025-32711), what to log in LLM-integrated apps, and canary, egress, and behavioral detections you can deploy today.
+                    The OWASP LLM Top 10 as a defender's checklist: why prompt injection has no patch, what to log, and detections you can deploy today.
                 </p>
                 <div class="flex items-center text-xs font-mono text-[#f25623]">
                     <span>Jun 11, 2026</span>
@@ -338,7 +338,7 @@
                     Detecting OAuth Consent Phishing in Microsoft 365
                 </div>
                 <p class="text-sm text-[#959c95] mb-5">
-                    The phishing class that never asks for a password and sails through MFA - illicit OAuth consent grants (MITRE ATT&amp;CK T1528) in Entra ID, the audit-log artifacts they leave, and KQL detections with tuning notes.
+                    The phishing that never asks for a password and sails through MFA. The Entra ID audit-log traces it leaves, and KQL detections with tuning notes.
                 </p>
                 <div class="flex items-center text-xs font-mono text-[#f25623]">
                     <span>Jun 11, 2026</span>
@@ -356,7 +356,7 @@
                     Detecting Kerberoasting: A Practical Walkthrough with Sigma
                 </div>
                 <p class="text-sm text-[#959c95] mb-5">
-                    How Kerberoasting (MITRE ATT&amp;CK T1558.003) works, why RC4 service tickets give it away, and three layered Sigma detections - RC4 downgrade, request fan-out, and a honeypot SPN - with tuning and false-positive notes you can run against your own logs.
+                    Why RC4 service tickets give Kerberoasting away, and three layered Sigma detections: RC4 downgrade, request fan-out and a honeypot SPN.
                 </p>
                 <div class="flex items-center text-xs font-mono text-[#f25623]">
                     <span>Jun 10, 2026</span>

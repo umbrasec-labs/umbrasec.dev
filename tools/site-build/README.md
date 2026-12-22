@@ -81,7 +81,8 @@ purpose (see `render_feed_items`).
 
 Per article: `slug`, `title`, `nav_title` (short label for prev/next), `category`
 (`threat` | `detection` | `ai` | `tooling`), `date` (`YYYY-MM-DD`), `read_min`,
-`home_blurb` (homepage row), `card_blurb` (research index card), `feed_desc` (RSS),
+`home_blurb` (homepage row), `card_blurb` (research index card, one or two sentences,
+about 160 characters), `feed_desc` (RSS),
 and a `palette` object (`label`, `hint`, `icon`, `keywords`).
 
 Optional: `updated` (`YYYY-MM-DD`), the date of the article's latest dated
@@ -96,6 +97,19 @@ in substance; footer-only regenerations do not count.
 Use **raw** text: literal `&` and `"`. The generator escapes per output format
 (HTML/XML entity-escaping for the pages and feed, JS-string escaping for the
 palette). Do not pre-escape.
+
+## Share images
+
+Each article has its own 1200 x 630 card in `assets/og/<slug>.png`, drawn by
+`og_cards.py` from its category, `nav_title` and `article:tag` metas (CVE and
+ATT&CK ids first, three at most). `build_indexes.py` points the article's
+`og:image`, `twitter:image` and JSON-LD `image` at it. After adding an article,
+or changing its `nav_title`, category or tags, run
+`python3 tools/site-build/og_cards.py` and `git add assets/og`. `--check` fails
+while a card is missing or older than its article; it reads a digest stored in
+the PNG, so CI needs no drawing libraries. Drawing needs pycairo and PyGObject
+and uses the fonts cached by `tools/brand-video`. Bump `DESIGN` in the script
+after changing the design. Every other page keeps `assets/og.png`.
 
 ## Commands
 
