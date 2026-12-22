@@ -9,7 +9,7 @@
       "date": "2026-12-10",
       "read_min": 14,
       "home_blurb": "One GET request gives code execution on a Windows server running classic ASP.NET on IIS. Microsoft fixed it on 8 December, attacks started the next day, and CISA added it to KEV. How the chain works, who is exposed, and four detections: the request in IIS logs, the IIS worker starting shells, a WinSxS audit rule and a Defender compile hunt.",
-      "card_blurb": "NemesIIS (CVE-2026-142748): unauthenticated code execution in ASP.NET on .NET Framework under IIS, exploited within a day and in CISA KEV. The three-flaw chain at a defender's depth, which builds are fixed, what to log, three Sigma rules, a Defender hunt for first-seen VB.NET compiles, and response steps including machine key rotation.",
+      "card_blurb": "One GET request runs code on a Windows server with classic ASP.NET on IIS. Who is exposed, what to log, three Sigma rules and a Defender hunt.",
       "feed_desc": "NemesIIS (CVE-2026-142748) lets an unauthenticated attacker run code on Windows servers that host classic ASP.NET on .NET Framework 3.5 or 4.6.2 to 4.8.1 under IIS, with one GET request. Microsoft fixed it on 8 December 2026; exploitation began the next day and CISA added it to KEV on 9 December. The chain (legacy path handling, cookieless session handling, VB.NET compiler directive injection) at a defender's depth, fixed builds and the restart, what to log, a Sigma rule for the request in IIS logs, a rule for w3wp.exe starting shells and recon tools, an audit rule for w3wp.exe reading pages in WinSxS, a Defender hunt for first-seen VB.NET compiles, and containment including machine key rotation.",
       "palette": {
         "label": "NemesIIS: Detecting the One-Request IIS Takeover",
@@ -26,7 +26,7 @@
       "date": "2026-11-01",
       "read_min": 19,
       "home_blurb": "On 29 October about $6.3 billion left Binance's hot wallets on ten blockchains in roughly half an hour, the largest theft on record. Binance says no private key leaked. The money moved because Binance's own systems were made to sign for it, including 50 EIP-7702 authorisations that turned an Ethereum hot wallet into the attacker's tool. The timeline, how the delegation worked, and four things a defender can watch.",
-      "card_blurb": "The 29 October 2026 Binance hot wallet theft: about $6.3 billion from ten chains in about 30 minutes, attributed by the FBI to North Korea's TraderTraitor, with no private key leak. Updated with Binance's initial findings: a coding assignment from a job approach, an internal AI tool used to reach two more engineers, and a deployment token that led to the signing service. The dated timeline, how 50 EIP-7702 authorisations made the Ethereum hot wallet run an attacker sweeper, a read-only delegation check, signer policy, and a Kubernetes audit rule for signing workloads.",
+      "card_blurb": "About $6.3 billion left ten chains in about 30 minutes, with no private key leak. The timeline, how the signing was abused, and what defenders can watch.",
       "feed_desc": "On 29 October 2026 about $6.3 billion (TRM $6.36B, Elliptic $6.43B) left Binance hot wallets on ten blockchains, starting around 20:05 UTC, the largest theft on record. The FBI attributed it to North Korea's TraderTraitor on 31 October. Binance's initial findings of 3 November, as reported by the press, describe a months-long campaign: a tampered Homebrew install in June, a malicious coding assignment from a recruitment approach in September that swapped pyenv for a malicious copy, an internal AI tool used on 20 October to take over two more wallet engineers' machines, and a container deployment token used on 29 October to deploy a container that reached the internal wallet signing service. No private key leaked. On Ethereum the attacker used 50 EIP-7702 authorisations, signed in advance with the hot wallet's own key across 50 nonces, to delegate the wallet to a sweeper contract that kept sweeping after withdrawals were paused, until Binance cleared it at 00:10 UTC. The UTC timeline, how EIP-7702 delegation works, a read-only eth_getCode delegation check tested on live chain data, signer policy that refuses authorisations, batches and raw digests, a Sigma rule for interactive access and unexpected deployments in Kubernetes signing namespaces, hunting leads for developer machines, and honest limitations.",
       "palette": {
         "label": "Binance's $6.3B Theft: Nobody Stole a Key",
@@ -45,7 +45,7 @@
       "updated": "2026-11-08",
       "read_min": 25,
       "home_blurb": "An AI coding agent runs commands with a developer's access, so whoever steers it borrows that access. Malware has launched agent CLIs with their permission prompts off, and planted text has turned auto-approve into a hole. This article ships four detections for it and says plainly which agents they see and which they cannot.",
-      "card_blurb": "How malware and planted prompts turn an AI coding agent into a confused deputy, from Nx s1ngularity and Amazon Q for VS Code 1.84.0 to the Roo Code auto-approve bypasses. What each kind of agent leaves in endpoint logs, and four detections that ship with the article, in Sigma rules and Defender XDR hunts, each with its limits stated.",
+      "card_blurb": "How malware and planted prompts turn a coding agent against its user, what each kind of agent leaves in endpoint logs, and four detections with their limits.",
       "feed_desc": "A coding agent acts on text it reads, with the developer's shell and credentials. Nx s1ngularity (August 2025) started installed agent CLIs headless with permission prompts disabled, Amazon Q for VS Code 1.84.0 (CVE-2025-8217) carried an injected instruction that failed to run, and Roo Code (CVE-2026-110202 to 110206) shows planted text beating an auto-approve allowlist. This article describes what each kind of agent leaves in endpoint logs and ships four detections: a Sigma rule for an agent CLI started headless with approvals off, a Sigma rule for an agent's shell doing something risky, a Defender XDR KQL hunt over the programs that agents' shells start, the VS Code terminal and the shells of Copilot's VS Code harness included, and three files for an agent changing its own config or MCP servers, with what they do not cover stated plainly.",
       "palette": {
         "label": "What a Hijacked AI Coding Agent Leaves in Your Logs",
@@ -62,7 +62,7 @@
       "date": "2026-10-25",
       "read_min": 13,
       "home_blurb": "A remote support appliance reaches every machine you support, with the credentials to do it. CVE-2026-102764, a critical BeyondTrust auth bypass, let the suspected China-nexus group ARMORY CASTLE onto it as a zero-day from late August 2026. The vulnerability is one sentence; what they built on the box - a 404-answering web shell, a tunnel hidden behind the appliance's own proxy, root persistence that survives a config reset - is the part to read.",
-      "card_blurb": "CVE-2026-102764 is a CVSS 9.3 authentication bypass in BeyondTrust Remote Support, exploited as a zero-day since late August 2026 by ARMORY CASTLE (formerly UNC5221). The timeline, the SAWFLY web shell that returns 404 to scanners, the BARECLAW SOCKS5-over-WebSocket tunnel hidden via HAProxy, SUID and sudoers persistence, anti-forensic log deletion, the hashes and YARA Mandiant published, and why patching does not remove persistence.",
+      "card_blurb": "ARMORY CASTLE used a CVSS 9.3 BeyondTrust auth bypass as a zero-day. The web shell, the hidden tunnel, and why patching does not remove persistence.",
       "feed_desc": "CVE-2026-102764 is an authentication bypass by spoofing (CWE-290) in BeyondTrust Remote Support, CVSS v4.0 9.3, letting an unauthenticated remote attacker perform file operations on the appliance. It was exploited as a zero-day from late August 2026 by ARMORY CASTLE (formerly UNC5221; CrowdStrike Warp Panda), a suspected PRC-nexus espionage actor; affects all supported versions up to 26.2.3, patch BT26-05-RS, SaaS patched 9 October, Privileged Remote Access shares the code, CISA KEV 16 October. The dated timeline, the SAWFLY web shell (mangoapi.php, 404 scanner evasion), the BARECLAW tunneler hidden behind the appliance HAProxy config, root persistence via a SUID shell and a sudoers template, log-deletion anti-forensics and the tell it leaves, the published SHA-256 hashes and YARA rules, a full hunt table, the ATT&CK mapping, and why patching does not remove persistence.",
       "palette": {
         "label": "The Remote Support Appliance Was Open for Seven Weeks",
@@ -80,7 +80,7 @@
       "updated": "2026-10-26",
       "read_min": 11,
       "home_blurb": "An AI coding agent that can run shell commands keeps an allowlist of commands it runs without asking. Five disclosed Roo Code flaws (CVE-2026-110202 to 110206) show the list was never a wall: the code that checks the command and the shell that runs it read it differently. The instruction can arrive by indirect prompt injection, and there is no patch - the project was archived in May.",
-      "card_blurb": "Five command auto-approve bypasses in Roo Code (CVE-2026-110202 through 110206), all through version 3.54.0, let a command pass the allowlist check and then run something else in the shell. The delivery is indirect prompt injection, no local access needed; every bypass needs auto-approval on. There is no fix - the repository was archived on 15 May 2026. Why a command allowlist is not a security boundary, how it maps to excessive agency and the confused deputy, and what a defender does about an unmaintained AI agent.",
+      "card_blurb": "Five Roo Code flaws let a command pass the allowlist and run something else. There is no fix, so here is what to do about an unmaintained agent.",
       "feed_desc": "On 13 October 2026 VulnCheck disclosed five command auto-approve bypasses in Roo Code, an open-source AI coding agent for VS Code: CVE-2026-110202 through CVE-2026-110206, all affecting versions through 3.54.0. Each is a parser-differential: the checker that judges a command against the auto-approve allowlist and the shell that executes it disagree, so a command passes the check and runs something the allowlist would deny. The trigger is indirect prompt injection - text planted in content the agent reads - and all five require auto-approval enabled. There is no fixed release: the repository was archived on 15 May 2026 and is read-only. The five bypasses at a defender's depth, how this is excessive agency plus indirect injection plus the confused deputy with the one containing control removed, why it is hard to detect and the endpoint behaviour to watch instead, the ATT&CK and ATLAS mapping, and the response to an unmaintained AI agent.",
       "palette": {
         "label": "When the Allowlist Isn't a Boundary",
@@ -98,7 +98,7 @@
       "updated": "2026-10-28",
       "read_min": 12,
       "home_blurb": "There is a real unauthenticated RCE in PHP, patched on 21 October 2026. There is also a flood of \"php2shell\" PoCs on GitHub and in honeypot traffic, and most are not that bug at all - they are a 2018 session-poisoning trick an LLM mistook for the CVE because both touch PHP_SESSION_UPLOAD_PROGRESS. Telling the two apart is the job.",
-      "card_blurb": "CVE-2026-109618 and CVE-2026-109619 are two critical memory-safety bugs allowing unauthenticated RCE in PHP itself, patched 21 October 2026 in 8.5.12 / 8.4.27 / 8.3.36 / 8.2.35. But most public PoCs are a 2018 session-poisoning plus LFI technique a language model confused for the real flaw. The real bug, why exploitation is hard, what the telemetry actually says, how to detect attempts without letting an LLM triage them, and why accurate threat intel is not downplaying.",
+      "card_blurb": "Two critical PHP bugs are real, but most public PoCs are a 2018 trick a language model confused for them. How to tell them apart and detect attempts.",
       "feed_desc": "CVE-2026-109618 and CVE-2026-109619 (\"php2shell\") are two critical memory-safety bugs in PHP's request handling that can allow unauthenticated remote code execution before application code runs, highest risk on Apache mod_php, CVSS v4.0 9.2, fixed on 21 October 2026 in 8.5.12 / 8.4.27 / 8.3.36 / 8.2.35. Yet most PoCs on GitHub and in honeypot traffic are the unrelated 2018 PHP_SESSION_UPLOAD_PROGRESS session-poisoning technique, generated by people feeding loose CVE details into an LLM that keyed on the shared feature name. The real bugs at a defender's depth, why RCE is genuinely hard, what Amazon MadPot and other telemetry actually show (attempts, not confirmed success; CISA added both to KEV on 26 October), a low-confidence request tripwire and the worker-crash hunt that is harder to fake, mitigations including CVE-2026-115560, and why reporting what you see is not downplaying.",
       "palette": {
         "label": "php2shell and the Hallucinated Exploit",
@@ -116,7 +116,7 @@
       "updated": "2026-10-26",
       "read_min": 10,
       "home_blurb": "Metabase patched an unauthenticated SQL injection on 6 August 2026 and said the flaw was already being exploited. CISA listed it on 11 August. On 27 August, 1,079,819 records left an Australian platform's self-hosted instance. Every date was public before the data moved - the failure was that nothing connected the advisory to the asset.",
-      "card_blurb": "CVE-2026-72898 turns Metabase's password reset endpoint into unauthenticated administrator access, and a BI tool is pre-joined access to everything it is credentialed to reach. Patch available 6 August, intrusion 10 August, CISA KEV 11 August, data gone 27 August. The timeline, what the CVSS vectors predicted, two Sigma rules and an egress query, and why this was an inventory failure rather than a patching one.",
+      "card_blurb": "A Metabase flaw went from patch to stolen data in three weeks. The timeline, two Sigma rules, an egress query, and why this was an inventory failure.",
       "feed_desc": "CVE-2026-72898 is an unauthenticated SQL injection in Metabase's /api/session/reset_password endpoint, CVSS 10.0 under both v3.1 and v4.0, yielding administrator access to the instance and through it every database it holds. Metabase confirmed active exploitation when it published the fix on 6 August 2026; CISA added the CVE to KEV on 11 August; an Australian edtech platform's self-hosted instance was accessed on 10 August and 1,079,819 records were downloaded on 27 August. The verified timeline, what S:C in the CVSS vector told you in advance, two Sigma rules (request-line markers and a per-source request burst) plus a KQL egress baseline, the ATT&CK mapping, and why asset discovery rather than patch speed is the control that failed.",
       "palette": {
         "label": "Sixteen Days From KEV to Exfiltration",
@@ -134,7 +134,7 @@
       "updated": "2026-10-25",
       "read_min": 11,
       "home_blurb": "Two authentication bypasses in N-able N-central were exploited in the wild in early August 2026. If your IT is outsourced, the vulnerable server sits in your provider's rack and you have no patch to apply - but the remote-control sessions, the masqueraded binary and the tunnel service all landed on your endpoints. What you can still detect, and what to ask your MSP.",
-      "card_blurb": "N-central is the RMM platform your MSP uses to manage your fleet, and in early August 2026 two authentication bypasses in it were exploited in the wild. You cannot patch someone else's server - but every artifact the operators left behind ran on your machines. The timeline, what the advisories actually tell you, endpoint-side detections, and the questions to put to your provider this week.",
+      "card_blurb": "You cannot patch your MSP's server, but what the attackers left behind ran on your machines. Endpoint detections, and the questions to ask your provider.",
       "feed_desc": "CVE-2026-18556 and CVE-2026-18577 are authentication bypasses in N-able N-central, an RMM platform used by MSPs to manage client fleets. Both were added to CISA KEV in early August 2026 after in-the-wild exploitation, and the second exists because the fix for the first was incomplete. For an organisation with outsourced IT the vulnerable server is not theirs to patch - but the Take Control sessions, the svchost.exe dropped into a user's Documents folder, and the Cloudflared persistence service all executed on their endpoints. The timeline, what the published CVSS vectors tell a defender, two Sigma rules, a hunt procedure, and the supplier questions that follow.",
       "palette": {
         "label": "Your MSP's RMM Is Your Attack Surface",
@@ -152,7 +152,7 @@
       "updated": "2026-10-29",
       "read_min": 14,
       "home_blurb": "A centralized ransomware crew now claiming Australian victims, profiled from public reporting. Why real-estate agencies fit its target profile - data-rich, cash-handling, thinly defended - and the playbook stage by stage, mapped to the Essential Eight controls that break each link in the chain.",
-      "card_blurb": "SafePay is a centralized ransomware crew now claiming Australian victims, and real-estate agencies fit its target profile almost perfectly - data-rich, cash-handling, thinly defended, and spread across franchise offices under one brand. The playbook stage by stage - edge devices, infostealer-harvested logins, living-off-the-land movement, commodity exfiltration - mapped to the Essential Eight controls that break each link, plus four Sigma rules.",
+      "card_blurb": "Why real-estate agencies fit SafePay's target profile, the playbook stage by stage, the Essential Eight controls that break it, and four Sigma rules.",
       "feed_desc": "SafePay is a centralized (non-RaaS) ransomware crew now claiming Australian victims, and real-estate agencies fit its target profile almost perfectly: data-rich, cash-handling via trust accounts, thinly defended, and spread across franchise offices under one brand. The playbook stage by stage - unpatched edge devices, infostealer-harvested logins reused over RDP/VPN, PsExec/WinRM movement, rclone and FileZilla exfiltration, backup and shadow-copy deletion - mapped to the Essential Eight controls that break each link, with four Sigma rules for recovery inhibition, admin-share archiving, rclone transfers and remote access tools installed as a service. Built entirely from public vendor reporting, naming no individual victim.",
       "palette": {
         "label": "SafePay & Australian Real Estate",
@@ -170,7 +170,7 @@
       "updated": "2026-10-25",
       "read_min": 19,
       "home_blurb": "An active RaaS crew claiming Australian victims, profiled from public reporting. The affiliate playbook stage by stage - phishing, unpatched edge devices, bought credentials, commodity exfiltration - mapped to the Essential Eight controls that break each link in the chain.",
-      "card_blurb": "INC Ransom is a RaaS crew actively claiming Australian victims, and the firms it lands on look a lot like yours. The affiliate playbook stage by stage - phishing, unpatched edge devices, bought credentials, living-off-the-land movement, commodity exfiltration - mapped to the Essential Eight controls that break each link in the chain, plus four Sigma rules.",
+      "card_blurb": "The INC Ransom affiliate playbook stage by stage, mapped to the Essential Eight controls that break each link, plus four Sigma rules.",
       "feed_desc": "INC Ransom is a ransomware-as-a-service crew actively claiming Australian victims, and the firms it lands on look a lot like a typical smaller organisation. The affiliate playbook stage by stage - phishing, unpatched edge devices, bought credentials, living-off-the-land movement, commodity exfiltration with rclone and MEGAsync - mapped to the Essential Eight controls that break each link in the chain. Built entirely from public reporting, including the joint ACSC, NCSC NZ and CERT Tonga advisory, with four Sigma rules for Defender tampering, admin-share archiving, rclone transfers and remote access tools installed as a service.",
       "palette": {
         "label": "How INC Ransom Hits Australian Organisations",
@@ -188,7 +188,7 @@
       "updated": "2026-10-25",
       "read_min": 14,
       "home_blurb": "The moment you give a model tools, its output stops being text and becomes actions. The agent threat surface - excessive agency, indirect injection, the MCP supply chain, the confused deputy - what to log, and the containment architecture that limits the blast radius.",
-      "card_blurb": "The moment you give a model tools, its output stops being text and becomes actions. The agent threat surface - excessive agency, indirect injection via tool output, the MCP supply chain, the confused-deputy identity problem - what to log, and the detections and containment architecture that keep one bad instruction from becoming an incident.",
+      "card_blurb": "Give a model tools and its output becomes actions. The agent threat surface, what to log, and the containment that keeps one bad instruction small.",
       "feed_desc": "A chatbot that gets prompt-injected says something wrong; an agent that gets prompt-injected does something wrong. The agent threat surface - excessive agency, indirect injection via tool output, the MCP supply chain, the confused-deputy identity problem - what to log, and the detections and containment architecture that keep one bad instruction from becoming an incident.",
       "palette": {
         "label": "Securing AI Agents",
@@ -206,7 +206,7 @@
       "updated": "2026-10-25",
       "read_min": 11,
       "home_blurb": "An authenticated command injection in LiteLLM's MCP preview endpoints - in CISA KEV and actively exploited - that chains with the Starlette \"BadHost\" bug (CVE-2026-48710) into unauthenticated RCE. The mechanism, what to log, and two runnable Sigma rules with tuning notes.",
-      "card_blurb": "An authenticated command injection in LiteLLM's MCP preview endpoints - in CISA KEV and actively exploited - that chains with the Starlette \"BadHost\" bug (CVE-2026-48710) into unauthenticated RCE. The mechanism, what to log, and two runnable Sigma rules with tuning notes.",
+      "card_blurb": "A LiteLLM command injection in CISA KEV that chains with BadHost into unauthenticated RCE. The mechanism, what to log, and two Sigma rules.",
       "feed_desc": "CVE-2026-42271 turns LiteLLM's MCP preview endpoints into authenticated command execution on the proxy host, and chains with the Starlette \"BadHost\" bug (CVE-2026-48710) into unauthenticated RCE. In CISA KEV and actively exploited - the mechanism at a defender's depth, what to log, and two runnable Sigma rules with tuning notes.",
       "palette": {
         "label": "Detecting the LiteLLM Command Injection",
@@ -224,7 +224,7 @@
       "updated": "2026-10-25",
       "read_min": 13,
       "home_blurb": "The OWASP LLM Top 10 read as a defender's checklist: why prompt injection has no patch, the \"lethal trifecta\" behind incidents like EchoLeak (CVE-2025-32711), and the canary, egress, and behavioral detections that work against LLM-integrated apps today.",
-      "card_blurb": "The OWASP LLM Top 10 read as a defender's checklist: why prompt injection has no patch, the \"lethal trifecta\" behind incidents like EchoLeak (CVE-2025-32711), what to log in LLM-integrated apps, and canary, egress, and behavioral detections you can deploy today.",
+      "card_blurb": "The OWASP LLM Top 10 as a defender's checklist: why prompt injection has no patch, what to log, and detections you can deploy today.",
       "feed_desc": "The OWASP LLM Top 10 read as a defender's checklist: why prompt injection has no patch, the \"lethal trifecta\" behind incidents like EchoLeak (CVE-2025-32711), what to log in LLM-integrated apps, and canary, egress, and behavioral detections you can deploy today.",
       "palette": {
         "label": "OWASP LLM Top 10 for Defenders",
@@ -242,7 +242,7 @@
       "updated": "2026-10-25",
       "read_min": 12,
       "home_blurb": "The phishing class that never asks for a password and sails through MFA - illicit OAuth consent grants (MITRE ATT&CK T1528) in Entra ID, the audit-log artifacts they leave, and KQL detections with tuning notes.",
-      "card_blurb": "The phishing class that never asks for a password and sails through MFA - illicit OAuth consent grants (MITRE ATT&CK T1528) in Entra ID, the audit-log artifacts they leave, and KQL detections with tuning notes.",
+      "card_blurb": "The phishing that never asks for a password and sails through MFA. The Entra ID audit-log traces it leaves, and KQL detections with tuning notes.",
       "feed_desc": "The phishing class that never asks for a password and sails through MFA - illicit OAuth consent grants (MITRE ATT&CK T1528) in Microsoft Entra ID, the audit-log artifacts they leave, and KQL detections with tuning notes.",
       "palette": {
         "label": "Detecting OAuth Consent Phishing",
@@ -260,7 +260,7 @@
       "updated": "2026-10-29",
       "read_min": 14,
       "home_blurb": "A defender-focused breakdown of Kerberoasting (MITRE ATT&CK T1558.003): how the technique works, why RC4 service tickets give it away, and a set of Sigma rules - with tuning notes - you can drop into your SIEM today.",
-      "card_blurb": "How Kerberoasting (MITRE ATT&CK T1558.003) works, why RC4 service tickets give it away, and three layered Sigma detections - RC4 downgrade, request fan-out, and a honeypot SPN - with tuning and false-positive notes you can run against your own logs.",
+      "card_blurb": "Why RC4 service tickets give Kerberoasting away, and three layered Sigma detections: RC4 downgrade, request fan-out and a honeypot SPN.",
       "feed_desc": "How Kerberoasting (MITRE ATT&CK T1558.003) works, why RC4 service tickets give it away, and three layered Sigma detections - RC4 downgrade, request fan-out, and a honeypot SPN - with tuning and false-positive notes you can run against your own logs.",
       "palette": {
         "label": "Detecting Kerberoasting with Sigma",

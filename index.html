@@ -143,11 +143,11 @@
                         </a>
                         <!-- AUTO:hero END -->
                         <a href="guide/"
-                           class="btn-secondary w-full sm:w-auto sm:whitespace-nowrap inline-flex items-center justify-center px-8 py-3.5 rounded-2xl bg-[#aeab94] text-[#171717] font-semibold hover:bg-[#bdbaa5] transition-all">
+                           class="btn-ghost w-full sm:w-auto sm:whitespace-nowrap inline-flex items-center justify-center px-8 py-3.5 rounded-2xl border border-[#525252] text-[#ccd0cf] font-semibold transition-all">
                             Start with the guide <span class="arrow ml-1.5">→</span>
                         </a>
                         <a href="#opensource"
-                           class="btn-tertiary w-full sm:w-auto sm:whitespace-nowrap inline-flex items-center justify-center px-8 py-3.5 rounded-2xl bg-[#88a57d] text-[#171717] font-semibold hover:bg-[#97b38c] transition-all">
+                           class="btn-ghost w-full sm:w-auto sm:whitespace-nowrap inline-flex items-center justify-center px-8 py-3.5 rounded-2xl border border-[#525252] text-[#ccd0cf] font-semibold transition-all">
                             Explore the tools <span class="arrow ml-1.5">→</span>
                         </a>
                     </div>
@@ -1524,18 +1524,18 @@
             <div class="lg:col-span-10">
                 <h2 class="text-6xl font-semibold tracking-[-0.04em] mb-4">Open source.</h2>
                 <p class="text-[#959c95] max-w-[640px] mb-10">
-                    Small defensive artefacts from the writeups - rules, a KEV monitor, a blue-team reference.
+                    Small defensive artefacts from the writeups - rules, the ledger that tests them, a blue-team reference.
                     They are evidence of how the work is done, not a product line. Status labels are honest.
                 </p>
 
                 <div class="grid md:grid-cols-2 gap-5">
                     <div class="u-card p-6 border border-[#525252] rounded-3xl bg-[#222222]">
                         <div class="flex items-center gap-x-2 mb-2">
-                            <div class="font-semibold text-xl">kev-watch</div>
-                            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#2a2a2a] text-[#88a57d] border border-[#525252]">WORKING</span>
+                            <div class="font-semibold text-xl">Exploited now</div>
+                            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#2a2a2a] text-[#88a57d] border border-[#525252]">LIVE</span>
                         </div>
-                        <p class="text-sm text-[#959c95]">A zero-dependency Python monitor for the CISA Known Exploited Vulnerabilities (KEV) catalog. Tracks newly added, actively-exploited CVEs and flags ones that match products you care about. Public data only.</p>
-                        <a href="https://github.com/umbrasec-labs/umbrasec.dev/tree/master/tools/kev-watch" class="mt-6 inline-block text-sm text-[#f25623] hover:text-[#f56e0f]">View on GitHub →</a>
+                        <p class="text-sm text-[#959c95]">The CVEs CISA has added to its exploited list in the last 90 days, matched against the rules and writeups published here, with the gaps left on the page.</p>
+                        <a href="exploited" class="mt-6 inline-block text-sm text-[#f25623] hover:text-[#f56e0f]">See what is covered →</a>
                     </div>
 
                     <div class="u-card p-6 border border-[#525252] rounded-3xl bg-[#222222]">
@@ -1543,22 +1543,31 @@
                             <div class="font-semibold text-xl">sigma-pack</div>
                             <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#2a2a2a] text-[#f56e0f] border border-[#525252]">EARLY</span>
                         </div>
-                        <p class="text-sm text-[#959c95]">The Sigma rules and KQL queries from the research writeups, shipped as runnable files - Sigma rules for Kerberoasting, the LiteLLM command injection, the LiteLLM 1.107.0 release-compromise stealer (ahead of its writeup), N-central post-exploitation, the Metabase reset-password SQL injection and request bursts, php2shell upload-progress probes, hijacked AI coding agents, and ransomware recovery inhibition, Defender tampering, admin-share archiving, rclone transfers and remote access tools installed as a service from the SafePay and INC Ransom writeups, plus seven KQL queries for OAuth consent phishing, the app-credential persistence that can follow it, Metabase bulk extraction, risky commands in AI coding agent shells and the VS Code terminal, and writes to agent config files, each mapped to its ATT&amp;CK technique. Grows one writeup at a time.</p>
-                        <a href="https://github.com/umbrasec-labs/umbrasec.dev/tree/master/tools/sigma-pack" class="mt-6 inline-block text-sm text-[#f25623] hover:text-[#f56e0f]">View on GitHub →</a>
+                        <p class="text-sm text-[#959c95]">Sigma rules and KQL queries you can run, each mapped to its ATT&amp;CK technique. From Kerberoasting and OAuth consent phishing to ransomware tooling, hijacked AI coding agents and NemesIIS.</p>
+                        <a href="tools/sigma-pack/" class="mt-6 inline-block text-sm text-[#f25623] hover:text-[#f56e0f]">Browse the pack →</a>
                     </div>
 
-                    <div class="u-card p-6 border border-[#525252] rounded-3xl bg-[#222222] md:col-span-2">
+                    <div class="u-card p-6 border border-[#525252] rounded-3xl bg-[#222222]">
+                        <div class="flex items-center gap-x-2 mb-2">
+                            <div class="font-semibold text-xl">Claims Ledger</div>
+                            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#2a2a2a] text-[#f56e0f] border border-[#525252]">EARLY</span>
+                        </div>
+                        <p class="text-sm text-[#959c95]">What each sigma-pack rule catches, which harmless activity trips it and what it cannot see, written down and re-proved in CI with labelled synthetic events.</p>
+                        <a href="https://github.com/umbrasec-labs/detections" class="mt-6 inline-block text-sm text-[#f25623] hover:text-[#f56e0f]">View on GitHub →</a>
+                    </div>
+
+                    <div class="u-card p-6 border border-[#525252] rounded-3xl bg-[#222222]">
                         <div class="flex items-center gap-x-2 mb-2">
                             <div class="font-semibold text-xl">Blue Team Mapper</div>
                             <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#2a2a2a] text-[#88a57d] border border-[#525252]">LIVE</span>
                         </div>
-                        <p class="text-sm text-[#959c95]">An interactive map of blue team operations: a radial lifecycle map, architecture layers with P0/P1/P2 key controls, flow graphs for eight incident-response chains with decision branches and approval gates, a filterable ATT&amp;CK technique matrix, and search across all of it. Built for analysts who need actionable depth.</p>
+                        <p class="text-sm text-[#959c95]">An interactive map of blue team operations: the lifecycle, key controls by layer, eight incident-response chains and a filterable ATT&amp;CK technique matrix.</p>
                         <a href="https://umbrasec-labs.github.io/BlueTeamMapper/" class="mt-6 inline-block text-sm text-[#f25623] hover:text-[#f56e0f]">Open the mapper →</a>
                     </div>
                 </div>
 
                 <div class="mt-8 text-sm text-[#7d837d] font-mono">
-                    All built in the open. <a href="tools/" class="text-[#f25623] hover:text-[#f56e0f] underline underline-offset-2">See all six tools →</a>
+                    All built in the open. <a href="tools/" class="text-[#f25623] hover:text-[#f56e0f] underline underline-offset-2">See all seven tools →</a>
                 </div>
             </div>
         </div>
